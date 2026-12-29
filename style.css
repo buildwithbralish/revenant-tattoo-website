@@ -285,7 +285,7 @@ dialog button:hover{text-decoration:underline;text-underline-offset:5px}
   #tim h2{font-size:min(28px,6.4vw)}
   .name{column-gap:10px}
   .name .role{font-size:min(15px,3.85vw)}
-  .ig{font-size:12px}
+  .ig{margin-right:clamp(0px,24vw - 76px,18px);font-size:12px}
   .role{margin:6px 0 14px}
   #twister{--below:408px}
   #tim{--below:424px}
@@ -306,6 +306,9 @@ dialog button:hover{text-decoration:underline;text-underline-offset:5px}
   .bar a{display:grid;place-items:center;min-height:56px;font-weight:650;text-decoration:none}
   .bar a+a{border-left:1px solid #bfae8e}
   footer{padding-bottom:92px}
+}
+@media(min-width:600px){
+  .ig{margin-right:0}
 }
 @media(max-width:350px){
   dl{grid-template-columns:minmax(0,1fr)}
