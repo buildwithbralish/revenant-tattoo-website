@@ -555,6 +555,12 @@ const { RIP, slashes, bleed } = (() => {
   });
 }
 
+// Light an artist's badges when they come into view.
+{
+  const watch = new IntersectionObserver((seen) => seen.forEach((e) => e.target.classList.toggle('lit', e.isIntersecting)), { threshold: 0.35 });
+  document.querySelectorAll('.badges').forEach((row) => watch.observe(row));
+}
+
 // Show whether the shop is open right now, in Loveland time. Update this if the hours change.
 {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
