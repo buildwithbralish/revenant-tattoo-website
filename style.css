@@ -81,6 +81,9 @@ html:not(.js) .tabs a[aria-current]{color:var(--bone)}
 .js .artist:not(.on){display:none}
 .who{position:sticky;top:172px}
 .who>img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 22%;margin-bottom:24px}
+/* Twister gets the full portrait. */
+#twister .who{position:static}
+#twister .who>img{aspect-ratio:auto;height:auto}
 .who h2{font-size:clamp(32px,3vw,50px)}
 .role{color:var(--grey);margin:10px 0 18px}
 .who:has([open]){position:static}

@@ -349,7 +349,7 @@ const { RIP, slashes, bleed } = (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rnd = (i) => { const x = Math.sin(i * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x); };
   const soft = (x) => { const i = Math.floor(x); const f = x - i; return rnd(i) + (rnd(i + 1) - rnd(i)) * f * f * (3 - 2 * f); };
-  const SLOW = 3.5; // how thick the blood is: a higher number runs slower
+  const SLOW = 2.6; // how thick the blood is: a higher number runs slower
   const FULL = 9000; // when it has settled, before slowing
   let run = 0;
 
@@ -380,42 +380,65 @@ const { RIP, slashes, bleed } = (() => {
     ink.fillText(word, 0, base);
     const cap = box.actualBoundingBoxAscent;
     const { data, width, height } = ink.getImageData(0, 0, w * dpr, h * dpr);
-    const top = [];
-    const foot = [];
+    const top = []; // where the letter starts in each column
+    const end = []; // where that first solid stretch of letter stops
     for (let x = 0; x < w; x += 1) {
       const column = Math.min(width - 1, Math.round(x * dpr));
-      top[x] = -1;
-      foot[x] = -1;
-      for (let y = 0; y < height; y += 1) {
-        if (data[(y * width + column) * 4 + 3] > 140) {
-          if (top[x] < 0) top[x] = y / dpr;
-          foot[x] = y / dpr;
-        }
-      }
+      const solid = (y) => data[(y * width + column) * 4 + 3] > 140;
+      let y = 0;
+      while (y < height && !solid(y)) y += 1;
+      top[x] = y < height ? y / dpr : -1;
+      while (y < height && solid(y)) y += 1;
+      end[x] = y / dpr;
     }
-    const high = (x) => top[x] >= 0 && top[x] < base - cap * 0.86;
-    const low = (x) => foot[x] > base - cap * 0.05;
+    const ceiling = base - cap * 0.8;
+    const high = (x) => top[x] >= 0 && top[x] < ceiling;
 
+    // The wet edge along the top. It thins out where a letter slopes away.
+    const wet = (x) => cap * (0.025 + 0.2 * soft(x / em * 11) ** 2.2) * Math.min(1, (ceiling - top[x]) / (cap * 0.13));
+
+    // Streams start in that wet edge and stay in one piece: down the letter, then off its lower edge as a drip.
     const streams = [];
+    const reaches = (x, r) => {
+      const from = Math.floor(x - r * 1.3);
+      const to = Math.ceil(x + r * 1.3);
+      let least = Infinity;
+      for (let i = from; i <= to; i += 1) {
+        if (!high(i) || Math.abs(top[i] - top[x]) > cap * 0.07) return 0;
+        least = Math.min(least, end[i]);
+      }
+      return least;
+    };
     [...word].forEach((letter, n) => {
       const from = Math.ceil(ink.measureText(word.slice(0, n)).width);
       const to = Math.floor(ink.measureText(word.slice(0, n + 1)).width);
-      const tops = [];
-      const feet = [];
-      for (let x = from + 3; x < to - 3; x += 1) { if (high(x)) tops.push(x); if (low(x)) feet.push(x); }
-      for (let i = 0; i < 6 && tops.length; i += 1) {
-        const q = rnd(n * 31 + i * 7);
-        const x = tops[Math.floor((i + rnd(n * 17 + i)) / 6 * tops.length)];
-        streams.push({ x, y: top[x], r: em * (0.006 + 0.013 * q ** 2), long: cap * (0.16 + 0.8 * rnd(n * 13 + i * 5) ** 1.5), start: 150 + 1500 * rnd(n * 5 + i * 3), speed: 900 + 1500 * rnd(n + i * 11) });
+      const own = [];
+      const add = (x, radius, lip, long, more) => {
+        if (own.some((s) => Math.abs(s.x - x) < (s.r + radius) * 2.2)) return;
+        own.push({ x, y: top[x], r: radius, lip, long, off: top[x] + long > lip, ...more });
+      };
+      // Heavy streams follow the upright strokes all the way to the ground.
+      const heavy = em * (0.011 + 0.007 * rnd(n * 3 + 19));
+      const stems = [];
+      for (let x = from + 2; x < to - 2; x += 1) if (reaches(x, heavy) > base - cap * 0.07) stems.push(x);
+      for (let i = 0; i < 2 && stems.length; i += 1) {
+        const x = stems[Math.floor((i + 0.2 + 0.6 * rnd(n * 23 + i)) / 2 * stems.length)];
+        const radius = heavy * (i ? 0.72 : 1);
+        const lip = reaches(x, radius);
+        add(x, radius, lip, lip - top[x] + em * (0.05 + 0.2 * rnd(n * 41 + i * 3) ** 1.4), { start: 200 + 1100 * rnd(n * 7 + i * 29), speed: 2300 });
       }
-      // The heaviest streams run the whole letter and hang off its feet.
-      for (let i = 0; i < 2 + (n % 2) && feet.length; i += 1) {
-        const x = feet[Math.floor((i + 0.15 + 0.7 * rnd(n * 23 + i)) / (2 + (n % 2)) * feet.length)];
-        const r = em * (0.008 + 0.01 * rnd(n * 3 + i * 19));
-        const start = 300 + 1300 * rnd(n * 7 + i * 29);
-        streams.push({ x, y: top[x], r, long: foot[x] - top[x] + 4, start, speed: 1100, inside: !high(x) });
-        streams.push({ x, y: foot[x] - 2, r: r * 0.85, long: em * (0.05 + 0.24 * rnd(n * 41 + i * 3) ** 1.4), start: start + 2300, speed: 1700, hangs: true });
+      // Lighter ones stop partway, or drip off the first edge they come to.
+      for (let i = 0; i < 9; i += 1) {
+        const x = Math.round(from + (i + rnd(n * 17 + i)) / 9 * (to - from));
+        const radius = em * (0.006 + 0.009 * rnd(n * 31 + i * 7) ** 2);
+        const lip = reaches(x, radius);
+        if (lip) {
+          const wish = cap * (0.18 + 0.6 * rnd(n * 13 + i * 5) ** 1.4);
+          const room = lip - top[x];
+          add(x, radius, lip, wish > room - radius * 2 ? room + em * (0.03 + 0.07 * rnd(n * 9 + i)) : wish, { start: 150 + 1500 * rnd(n * 5 + i * 3), speed: 1100 + 1300 * rnd(n + i * 11) });
+        }
       }
+      streams.push(...own);
     });
 
     const drawStream = (c, s, t, thin) => {
@@ -424,14 +447,15 @@ const { RIP, slashes, bleed } = (() => {
       const long = s.long * (1 - Math.exp(-a / s.speed));
       const r = s.r * thin;
       if (long < r) return;
-      const end = s.y + long - r;
-      const wide = s.inside ? 0.7 : s.hangs ? 1.7 : 2.8;
-      c.moveTo(s.x - r * wide, s.y);
-      c.quadraticCurveTo(s.x - r * 0.75, s.y + Math.min(long * 0.3, r * 3), s.x - r * 0.66, s.y + Math.min(long * 0.5, r * 8));
-      c.lineTo(s.x - r, end);
-      c.arc(s.x, end, r, Math.PI, 0, true);
-      c.lineTo(s.x + r * 0.66, s.y + Math.min(long * 0.5, r * 8));
-      c.quadraticCurveTo(s.x + r * 0.75, s.y + Math.min(long * 0.3, r * 3), s.x + r * wide, s.y);
+      const stop = s.y + long - r;
+      const neck = s.y + Math.min(long * 0.5, r * 9);
+      const bend = s.y + Math.min(long * 0.3, r * 3.5);
+      c.moveTo(s.x - r * 2.8, s.y);
+      c.quadraticCurveTo(s.x - r * 0.8, bend, s.x - r * 0.68, neck);
+      c.lineTo(s.x - r, stop);
+      c.arc(s.x, stop, r, Math.PI, 0, true);
+      c.lineTo(s.x + r * 0.68, neck);
+      c.quadraticCurveTo(s.x + r * 0.8, bend, s.x + r * 2.8, s.y);
       c.closePath();
     };
     const coat = layer();
@@ -444,11 +468,21 @@ const { RIP, slashes, bleed } = (() => {
         coat.fillStyle = color;
         coat.beginPath();
         for (let x = 0; x < w; x += 1) {
-          if (high(x)) coat.rect(x, top[x] - 1, 1.6, cap * (0.02 + 0.2 * soft(x / em * 11) ** 2.2) * swell * (thin === 1 ? 1 : 0.74) + 1);
+          if (high(x)) {
+            const first = x;
+            while (x + 1 < w && high(x + 1) && Math.abs(top[x + 1] - top[x]) < cap * 0.12) x += 1;
+            for (let i = first; i <= x; i += 1) coat.lineTo(i, top[i] - 2);
+            coat.lineTo(x + 1, top[x] - 2);
+            coat.lineTo(x + 1, top[x] + wet(x) * swell * (thin === 1 ? 1 : 0.76));
+            for (let i = x; i >= first; i -= 1) coat.lineTo(i, top[i] + wet(i) * swell * (thin === 1 ? 1 : 0.76));
+            coat.lineTo(first, top[first] - 2);
+            coat.closePath();
+            if (x + 1 < w) coat.moveTo(x + 1, 0);
+          }
         }
         coat.fill();
         coat.beginPath();
-        streams.forEach((s) => { if (!s.hangs) drawStream(coat, s, t, thin); });
+        streams.forEach((s) => drawStream(coat, s, t, thin));
         coat.fill();
       });
       coat.globalCompositeOperation = 'destination-in';
@@ -456,17 +490,23 @@ const { RIP, slashes, bleed } = (() => {
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, w, h);
       g.drawImage(coat.canvas, 0, 0, w, h);
-      [[1, '#650705'], [0.62, '#930f0b']].forEach(([thin, color]) => {
+      // Past the lower edge of the letter the same streams carry on, untrimmed.
+      g.save();
+      g.beginPath();
+      streams.forEach((s) => { if (s.off) g.rect(s.x - s.r * 1.5, s.lip - 1, s.r * 3, h); });
+      g.clip();
+      [[1, '#650705'], [0.68, '#930f0b']].forEach(([thin, color]) => {
         g.fillStyle = color;
         g.beginPath();
-        streams.forEach((s) => { if (s.hangs) drawStream(g, s, t, thin); });
+        streams.forEach((s) => { if (s.off) drawStream(g, s, t, thin); });
         g.fill();
       });
+      g.restore();
     };
     if (settled || calm) { paint(FULL * 3); return; }
 
     // Once it settles, a drop lets go every so often.
-    const hanging = streams.filter((s) => s.hangs);
+    const hanging = streams.filter((s) => s.off && s.lip > base - cap * 0.1);
     let begin = 0;
     let drop;
     let next = FULL * SLOW + 2000;
