@@ -7,10 +7,17 @@
 <meta name="description" content="Custom tattoos in Loveland, Colorado by Twister Asturi and five more artists. See their work, then call or text (970) 278-5771. Open Tuesday to Sunday, 12 to 8.">
 <meta name="theme-color" content="#120d0b">
 <link rel="icon" href="images/favicon.png">
+<link rel="preload" href="fonts/holtwood-one-sc.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>
+// Show the bear claw opening once per visit, unless the visitor prefers less motion.
+try { if (!sessionStorage.bear && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.className = 'intro'; }
+catch (e) { document.documentElement.className = 'intro'; }
+</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TattooParlor", "name": "Revenant Tattoo Parlor", "telephone": "+1-970-278-5771", "foundingDate": "2020", "address": {"@type": "PostalAddress", "streetAddress": "505 N Cleveland Ave", "addressLocality": "Loveland", "addressRegion": "CO", "postalCode": "80537", "addressCountry": "US"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "12:00", "closes": "20:00"}], "sameAs": ["https://www.instagram.com/officialrevenanttattoo/", "https://www.facebook.com/officialrevenanttattooparlor/"]}</script>
 </head>
 <body>
+<canvas id="bear" aria-hidden="true"></canvas>
 <header>
   <a class="mark" href="#top"><img src="images/logo.webp" width="360" height="360" alt="" ><span>Revenant</span></a>
   <nav aria-label="Main"><a href="#artists">Artists</a><a href="#reviews">Reviews</a><a href="#visit">Visit</a></nav>
@@ -20,19 +27,24 @@
   <section class="hero">
     <img src="images/twister.webp" width="959" height="1200" alt="Twister Asturi, founder of Revenant, with a long grey beard and tattooed arms resting on a cane" fetchpriority="high">
     <div>
-      <h1>Revenant</h1>
-      <p class="tag">Tattoo Parlor, Loveland, Colorado</p>
-      <p>Twister Asturi has been tattooing since 1989. Now he runs a family shop of six artists on North Cleveland Avenue.</p>
+      <div class="sign"><svg class="bulbs" aria-hidden="true"><rect/><rect/></svg><svg class="burst" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-48 6-14 28-28 14-6 48 0 14 6 28 28 6 14 0 48-6 14-28 28-14 6-48 0-14-6-28-28-6-14Z"/></svg><h1>Revenant <span>Tattoo Parlor</span></h1></div>
+      <p>Twister Asturi tattooed in Las Vegas for 22 years. Now he runs a family shop of six artists in Loveland, Colorado.</p>
       <div class="actions"><a class="btn" href="tel:+19702785771">Call the shop</a><a class="btn ghost" href="sms:+19702785771">Text the shop</a></div>
-      <p class="open" id="open">Open Tuesday to Sunday, 12 to 8</p>
+      <p class="open"><b class="neon" id="open" hidden></b> Tuesday to Sunday, 12 to 8</p>
     </div>
   </section>
 
   <section class="blue" id="artists">
-    <div class="top"><h2>The artists</h2><nav class="names" aria-label="Artists"><a href="#twister">Twister</a><a href="#serena">Serena</a><a href="#riana">Riana</a><a href="#tim">Tim</a><a href="#dylan">Dylan</a><a href="#rhydge">Rhydge</a></nav></div>
+    <div class="top"><h2>The artists</h2><nav class="names" aria-label="Artists"><a href="#twister">Twister</a><a href="#serena">Serena</a><a href="#riana">Riana</a><a href="#tim">Tim</a><a href="#dylan">Dylan</a><a href="#rhydge">Rhydge</a></nav><div class="flash" aria-hidden="true">
+      <svg viewBox="-50 -50 100 100"><g><path transform="rotate(0)" d="M0-46 0 0-10.5-14.5Z" fill="#c9261a"/><path transform="rotate(0)" d="M0-46 0 0 10.5-14.5Z" fill="#fff3d6"/><path transform="rotate(72)" d="M0-46 0 0-10.5-14.5Z" fill="#c9261a"/><path transform="rotate(72)" d="M0-46 0 0 10.5-14.5Z" fill="#fff3d6"/><path transform="rotate(144)" d="M0-46 0 0-10.5-14.5Z" fill="#c9261a"/><path transform="rotate(144)" d="M0-46 0 0 10.5-14.5Z" fill="#fff3d6"/><path transform="rotate(216)" d="M0-46 0 0-10.5-14.5Z" fill="#c9261a"/><path transform="rotate(216)" d="M0-46 0 0 10.5-14.5Z" fill="#fff3d6"/><path transform="rotate(288)" d="M0-46 0 0-10.5-14.5Z" fill="#c9261a"/><path transform="rotate(288)" d="M0-46 0 0 10.5-14.5Z" fill="#fff3d6"/></g></svg>
+      <svg viewBox="0 0 100 100"><g transform="rotate(-10 34 60)"><rect x="8" y="38" width="46" height="46" rx="9" fill="#c9261a"/><g class="dot"><circle cx="20" cy="50" r="4.5"/><circle cx="42" cy="50" r="4.5"/><circle cx="31" cy="61" r="4.5"/><circle cx="20" cy="72" r="4.5"/><circle cx="42" cy="72" r="4.5"/></g></g><g transform="rotate(14 70 34)"><rect x="48" y="10" width="44" height="44" rx="9" fill="#fff3d6"/><g class="pip"><circle cx="60" cy="22" r="4.5"/><circle cx="80" cy="42" r="4.5"/></g></g></svg>
+      <svg viewBox="0 0 100 100"><path d="M44 42h12l-2 40-4 14-4-14Z" fill="#fff3d6"/><path d="M50 44v44"/><path d="M26 32q24-8 48 0v9q-24-6-48 0Z" fill="#f4b52e"/><path d="M44 10h12l-2 20h-8Z" fill="#1c6b49"/><circle cx="50" cy="8" r="6" fill="#c9261a"/><path d="M18 58q32-14 64 0l-4 15q-28-12-56 0Z" fill="#c9261a"/></svg>
+      <svg viewBox="0 0 100 100"><path d="M20 90 14 66C4 24 24 6 50 6s46 18 36 60l-6 24-18-4 6-24c6-26-4-36-18-36s-24 10-18 36l6 24Z" fill="#f4b52e"/><g class="pip"><circle cx="24" cy="66" r="3"/><circle cx="21" cy="44" r="3"/><circle cx="31" cy="24" r="3"/><circle cx="50" cy="16" r="3"/><circle cx="69" cy="24" r="3"/><circle cx="79" cy="44" r="3"/><circle cx="76" cy="66" r="3"/></g></svg>
+      <svg viewBox="0 0 100 100"><g transform="rotate(9 50 50)"><rect x="20" y="8" width="60" height="84" rx="8" fill="#fff3d6"/><path d="M50 28c14 16 22 20 22 32 0 11-13 14-19 5l4 13H43l4-13c-6 9-19 6-19-5 0-12 8-16 22-32Z" fill="#17120f"/></g></svg>
+    </div></div>
     <article class="artist" id="twister">
       <div class="who">
-        <h3>Twister Asturi</h3>
+        <h3><span>Twister Asturi</span></h3>
         <p class="role">Founder, tattooing since 1989</p>
         <p>“I love working freehand, doing black and gray, and creating anything evil or new school. Whatever you have in mind, I’ve got you.”</p><p>Twister built his career in Las Vegas. After 22 years there, he and his family moved to Loveland and opened Revenant.</p>
         <p class="does"><b>Does:</b> Freehand, black and grey, new school, and anything evil</p>
@@ -68,7 +80,7 @@
     </article>
     <article class="artist" id="serena">
       <div class="who">
-        <h3>Serena Marie</h3>
+        <h3><span>Serena Marie</span></h3>
         <p class="role">“Squishy,” tattooing since 2019</p>
         <img src="images/serena.webp" width="895" height="1085" alt="Serena tattooing a client at the shop" loading="lazy">
         <p>Mentored by Twister, Serena has worked alongside him ever since. She especially enjoys drawing custom pieces and freehanding designs to give every client something unique and personal.</p>
@@ -86,7 +98,7 @@
     </article>
     <article class="artist" id="riana">
       <div class="who">
-        <h3>Riana Hopfinger</h3>
+        <h3><span>Riana Hopfinger</span></h3>
         <p class="role">Apprenticed with Twister, artist since 2025</p>
         <p>“I love dark and creepy black and grey styles, or cute, illustrative and colorful! … I always prioritize asking questions, for even the smallest details.”</p>
         <p class="does"><b>Does:</b> Illustrative, horror, fine line, black and grey</p>
@@ -107,7 +119,7 @@
     </article>
     <article class="artist" id="tim">
       <div class="who">
-        <h3>Tim Bakel-Morgan</h3>
+        <h3><span>Tim Bakel-Morgan</span></h3>
         <p class="role">Playful and slightly creepy</p>
         <p>“I’m drawn to designs that are playful, slightly creepy, and packed with personality, tattoos that tell a story and don’t take themselves too seriously.”</p>
         <p class="does"><b>Does:</b> Colorful illustrative, new school, traditional, neo-traditional</p>
@@ -128,7 +140,7 @@
     </article>
     <article class="artist" id="dylan">
       <div class="who">
-        <h3>Dylan</h3>
+        <h3><span>Dylan</span></h3>
         <p class="role">Tattooing since 2024</p>
         <img src="images/dylan.webp" width="895" height="1085" alt="Dylan tattooing a client who is grinning at the camera" loading="lazy">
         <p>Dylan completed a traditional two-year apprenticeship under Twister and Serena, and is confident in any style that comes along.</p>
@@ -144,7 +156,7 @@
     </article>
     <article class="artist" id="rhydge">
       <div class="who">
-        <h3>Rhydge Asturi</h3>
+        <h3><span>Rhydge Asturi</span></h3>
         <p class="role">Tattooing since 2026</p>
         <img src="images/rhydge.webp" width="937" height="1259" alt="Rhydge concentrating on a tattoo" loading="lazy">
         <p>“I want to be versatile in many styles, but this is just the beginning. … When I’m not tattooing, you can find me hanging out with my reptiles or building my car.”</p>
@@ -164,9 +176,23 @@
     </article>
   </section>
 
-  <section class="red" id="reviews">
+  <section class="gold" id="slot">
+    <div>
+      <h2>Feeling lucky?</h2>
+      <p>Pull the lever and we’ll deal you an artist, something they’re great at, and a spot to put it.</p>
+      <p class="result" role="status"></p>
+      <div class="actions after" hidden><a class="btn" id="see" href="#artists">See the work</a><a class="btn ghost" id="send" href="sms:+19702785771">Text this idea</a></div>
+    </div>
+    <div class="machine"><svg class="bulbs" aria-hidden="true"><rect/><rect/></svg>
+      <div class="reels" aria-hidden="true"><div><ul><li>Artist</li></ul></div><div><ul><li>Style</li></ul></div><div><ul><li>Spot</li></ul></div></div>
+      <button type="button" id="pull">Pull the lever</button>
+      <i class="lever" aria-hidden="true"></i>
+    </div>
+  </section>
+
+  <section class="felt" id="reviews">
     <h2>4.8 stars on Google</h2>
-    <div class="reviews"><blockquote><p>I loved this place! The people there were so fun! Very easy going! We just walked in, told them what we wanted, they were quick, and prices weren’t bad at all! I’ll definitely be going back in the future. Thank you guys!</p><cite>K S</cite></blockquote><blockquote><p>The guy that did my tattoo was Dylan. … I gave him pretty much free rein to do whatever he wanted and he gave me my favorite piece by far. He was a great talker, played amazing music and explained very well on what he was doing …</p><cite>Dakota DeShazer</cite></blockquote><blockquote><p>I will be back!! Tim did such a good job and made it go by fast. Thank you guys</p><cite>Kam Walters</cite></blockquote><blockquote><p>Went to Rvennant Tattoo on a whim never been tattoed. Rihanna was very nice I showed her what I was looking for and she nailed it. I would definitely come back.</p><cite>Nathan Blair</cite></blockquote><blockquote><p>Number one shop in downtown Loveland coolest peps in the world and amazing artists. Wish I could just live here and be forever family. Much love to Squishy Crabb and Twister. …</p><cite>Michael Kuhn</cite></blockquote></div>
+    <div class="reviews"><blockquote data-suit="♥"><p>I loved this place! The people there were so fun! Very easy going! We just walked in, told them what we wanted, they were quick, and prices weren’t bad at all! I’ll definitely be going back in the future. Thank you guys!</p><cite>K S</cite></blockquote><blockquote data-suit="♠"><p>The guy that did my tattoo was Dylan. … I gave him pretty much free rein to do whatever he wanted and he gave me my favorite piece by far. He was a great talker, played amazing music and explained very well on what he was doing …</p><cite>Dakota DeShazer</cite></blockquote><blockquote data-suit="♦"><p>I will be back!! Tim did such a good job and made it go by fast. Thank you guys</p><cite>Kam Walters</cite></blockquote><blockquote data-suit="♣"><p>Went to Rvennant Tattoo on a whim never been tattoed. Rihanna was very nice I showed her what I was looking for and she nailed it. I would definitely come back.</p><cite>Nathan Blair</cite></blockquote><blockquote data-suit="♥"><p>Number one shop in downtown Loveland coolest peps in the world and amazing artists. Wish I could just live here and be forever family. Much love to Squishy Crabb and Twister. …</p><cite>Michael Kuhn</cite></blockquote></div>
     <a href="https://www.google.com/maps/search/?api=1&amp;query=Revenant+Tattoo+Parlor+505+N+Cleveland+Ave+Loveland+CO">Read all the reviews on Google</a>
   </section>
 
@@ -186,7 +212,7 @@
     </div>
   </section>
 </main>
-<footer><img src="images/logo.webp" width="360" height="360" alt="Revenant Tattoo eagle logo" loading="lazy"><p>We’re here till we’re done.</p></footer>
+<footer><img src="images/logo.webp" width="360" height="360" alt="Revenant Tattoo eagle logo" loading="lazy"><p>We’re here till we’re done.</p><button type="button" id="again">Play the bear again</button></footer>
 <dialog aria-label="Larger view"><button type="button" class="x">Close</button><div class="view"></div><p></p><div class="step"><button type="button" class="prev">Previous</button><button type="button" class="next">Next</button></div></dialog>
 <script src="script.js"></script>
 </body>

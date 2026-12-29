@@ -6,7 +6,7 @@ It is a plain static site with no build step. Open `index.html` in a browser, or
 
 - `index.html`: all the words, links, artists and reviews
 - `style.css`: colors, type and layout
-- `script.js`: open/closed line, "show all" buttons and the photo viewer
+- `script.js`: the bear claw opening, slot machine, open/closed neon, "show all" buttons and the photo viewer. Shop hours for the neon and artist specialties for the slot machine are set here
 - `images/work/` holds the small tattoo photos, `images/large/` the matching full-size ones (same file names)
 - `video/`: the shop walk-through and four tattoo videos
 
