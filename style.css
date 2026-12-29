@@ -44,7 +44,9 @@ h1{font-size:calc((100vw - 2*var(--g))/5.98);line-height:.95;text-transform:uppe
 .story h2{font-size:clamp(32px,3.7vw,60px);margin-bottom:.5em}
 .story p{max-width:33em;font-size:clamp(17px,1.35vw,21px)}
 .story .actions{margin:28px 0 0}
-.picker{padding:clamp(40px,5vw,80px) var(--g) clamp(32px,3.5vw,56px)}
+.roof{padding:clamp(40px,5vw,80px) var(--g) clamp(22px,2.2vw,34px)}
+.roof p{margin:14px 0 0;font-size:clamp(18px,1.4vw,21px)}
+.picker{padding:clamp(32px,4vw,64px) var(--g) clamp(24px,3vw,48px)}
 .picker h2{margin-bottom:.6em}
 .cards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(10px,1.1vw,20px)}
 .cards a{display:block;text-decoration:none}
