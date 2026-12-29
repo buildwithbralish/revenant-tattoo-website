@@ -1,3 +1,157 @@
+// Start at the top of the page when the opening plays or the page is refreshed. A shared link to an artist still works.
+const root = document.documentElement;
+const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+const toArtist = !reloaded && [...document.querySelectorAll('.tabs a')].some((a) => a.hash === location.hash);
+const toTop = () => { if (!toArtist) scrollTo({ top: 0, behavior: 'instant' }); };
+if (!toArtist && (reloaded || root.classList.contains('intro'))) {
+  history.scrollRestoration = 'manual';
+  try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* previews may block this */ }
+  toTop();
+  addEventListener('load', toTop);
+}
+
+// All sound is made here in code, no audio files. Browsers stay silent until the visitor taps something.
+const sound = (() => {
+  let ctx;
+  let live; // the opening's own volume, so skipping can cut it off
+  let on = false;
+  try { on = localStorage.sound === 'on'; } catch (e) { /* private mode */ }
+  const button = document.querySelector('#sound');
+  const show = () => button.setAttribute('aria-pressed', String(on));
+  show();
+
+  const noise = (c, seconds, shape) => {
+    const buffer = c.createBuffer(1, Math.ceil(c.sampleRate * seconds), c.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * (shape ? shape(i / data.length) : 1);
+    return buffer;
+  };
+  // Everything runs through a limiter, plus a short room echo.
+  const room = (c) => {
+    const master = c.createGain();
+    const limit = c.createDynamicsCompressor();
+    limit.threshold.value = -14;
+    limit.ratio.value = 14;
+    limit.attack.value = 0.001;
+    limit.release.value = 0.12;
+    const out = c.createGain();
+    out.gain.value = 0.5;
+    const echo = c.createConvolver();
+    echo.buffer = noise(c, 1.5, (v) => (1 - v) ** 4);
+    const wet = c.createGain();
+    wet.gain.value = 0.3;
+    master.connect(limit);
+    master.connect(echo).connect(wet).connect(limit);
+    limit.connect(out).connect(c.destination);
+    return master;
+  };
+  const hiss = (c, to, at, long, type, from, end, q, level, buffer) => {
+    const src = c.createBufferSource();
+    src.buffer = buffer || noise(c, long);
+    const filter = c.createBiquadFilter();
+    filter.type = type;
+    filter.Q.value = q;
+    filter.frequency.setValueAtTime(from, at);
+    filter.frequency.exponentialRampToValueAtTime(end, at + long);
+    const gain = c.createGain();
+    gain.gain.setValueAtTime(level, at);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + long);
+    src.connect(filter).connect(gain).connect(to);
+    src.start(at);
+    src.stop(at + long);
+    return gain;
+  };
+  const thump = (c, to, at, long, from, end, level) => {
+    const tone = c.createOscillator();
+    tone.frequency.setValueAtTime(from, at);
+    tone.frequency.exponentialRampToValueAtTime(end, at + long);
+    const gain = c.createGain();
+    gain.gain.setValueAtTime(level, at);
+    gain.gain.exponentialRampToValueAtTime(0.001, at + long);
+    tone.connect(gain).connect(to);
+    tone.start(at);
+    tone.stop(at + long);
+  };
+
+  // shots: [{ at: milliseconds, pan: -1 to 1 }], open: when the doors swing, in milliseconds.
+  const opening = (c, to, t0, shots, open) => {
+    const crack = noise(c, 0.4);
+    shots.forEach(({ at, pan }, i) => {
+      const t = t0 + at / 1000;
+      const level = i < 2 ? 2.4 : 0.5 + Math.random() * 0.3;
+      const side = c.createStereoPanner();
+      side.pan.value = pan * 0.7;
+      side.connect(to);
+      hiss(c, side, t, 0.3, 'lowpass', 7500 + Math.random() * 2000, 350, 0.5, level, crack);
+      hiss(c, side, t, 0.05, 'highpass', 2500, 2000, 0.7, level * 0.7, crack);
+      hiss(c, side, t + 0.012, 0.07, 'bandpass', 1500, 700, 4, level * 0.9, crack);
+      thump(c, side, t, 0.2, 170, 42, level * 0.9);
+    });
+    // Boot on the door, then rusty hinges.
+    const t = t0 + open / 1000;
+    thump(c, to, t, 0.3, 120, 36, 1.1);
+    hiss(c, to, t, 0.16, 'lowpass', 1400, 200, 0.6, 0.8);
+    const hinge = c.createOscillator();
+    hinge.type = 'sawtooth';
+    const pitch = Array.from({ length: 24 }, (_, i) => 82 + 60 * Math.sin(i / 23 * Math.PI) + Math.random() * 14);
+    hinge.frequency.setValueCurveAtTime(pitch, t + 0.1, 0.8);
+    const wood = c.createBiquadFilter();
+    wood.type = 'bandpass';
+    wood.Q.value = 7;
+    wood.frequency.setValueCurveAtTime([620, 980, 1350, 1100, 700], t + 0.1, 0.8);
+    const gain = c.createGain();
+    gain.gain.setValueCurveAtTime(Array.from({ length: 40 }, (_, i) => Math.sin(i / 39 * Math.PI) * (0.7 + Math.random() * 1.3)), t + 0.1, 0.8);
+    hinge.connect(wood).connect(gain).connect(to);
+    hinge.start(t + 0.1);
+    hinge.stop(t + 0.9);
+  };
+  // Four claws a hair apart, then the page tearing away.
+  const claw = (c, to, t0) => {
+    [0, 0.022, 0.048, 0.07].forEach((late, i) => hiss(c, to, t0 + late, 0.24, 'bandpass', 5200 - i * 500, 800, 1.1, 3.4));
+    thump(c, to, t0 + 0.02, 0.2, 110, 40, 1.6);
+    const rip = noise(c, 0.55, (v) => (Math.random() < 0.12 + v * 0.3 ? 1 : 0.16) * Math.sin(Math.PI * v) ** 0.6);
+    hiss(c, to, t0 + 0.68, 0.55, 'bandpass', 1500, 3400, 0.6, 5, rip);
+    [0.3, 0.43, 0.61].forEach((at) => thump(c, to, t0 + at + Math.random() * 0.05, 0.07, 340 + Math.random() * 200, 900, 0.16));
+  };
+
+  // Call from a tap. Resolves to true once the browser really lets sound play.
+  const wake = async () => {
+    try {
+      if (!ctx) { ctx = new AudioContext(); ctx.master = room(ctx); }
+      if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise((done) => setTimeout(done, 250))]);
+      return ctx.state === 'running';
+    } catch (e) { return false; }
+  };
+  const set = (value) => {
+    on = value;
+    show();
+    try { localStorage.sound = on ? 'on' : 'off'; } catch (e) { /* private mode */ }
+  };
+  const hush = () => {
+    if (!live) return;
+    live.gain.cancelScheduledValues(ctx.currentTime);
+    live.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
+    live = null;
+  };
+  button.addEventListener('click', async () => {
+    set(!on);
+    if (!on) hush();
+    else if (await wake()) claw(ctx, ctx.master, ctx.currentTime + 0.02);
+  });
+
+  return {
+    room, opening, claw, wake, set, hush,
+    wanted: () => on,
+    playOpening: (shots, open) => {
+      hush();
+      live = ctx.createGain();
+      live.connect(ctx.master);
+      opening(ctx, live, ctx.currentTime + 0.02, shots, open);
+    },
+    playClaw: () => { if (on && ctx && ctx.state === 'running') claw(ctx, ctx.master, ctx.currentTime); },
+  };
+})();
+
 // The claw swipe and its blood, for switching between artists.
 const { RIP, slashes, bleed } = (() => {
   // The swipe: slashes are drawn, held for a beat, then torn wide open. p runs from 0 to 1.
@@ -134,10 +288,11 @@ const { RIP, slashes, bleed } = (() => {
 
 // Opening: the saloon doors are shot full of holes, then swing open. Click or press a key to skip.
 {
-  const root = document.documentElement;
   const doors = document.querySelector('#door');
   const between = (a, b) => a + Math.random() * (b - a);
-  const finish = () => root.classList.remove('intro', 'ready');
+  let run = 0;
+  const finish = () => { run += 1; root.classList.remove('intro', 'ready', 'loud'); dispatchEvent(new Event('doorsopen')); };
+  const skip = () => { sound.hush(); finish(); };
   const OPEN = 1950; // when the doors are kicked in, in milliseconds
 
   // Closed, ragged outline around a point.
@@ -224,10 +379,15 @@ const { RIP, slashes, bleed } = (() => {
     c.fill();
   };
 
-  const play = async () => {
+  const play = async (loud) => {
+    run += 1;
+    const mine = run;
+    toTop();
     const logo = document.querySelector('.story img');
     const loaded = Promise.all([document.fonts.ready, logo.decode().catch(() => {})]);
     await Promise.race([loaded, new Promise((done) => setTimeout(done, 2500))]);
+    if (mine !== run) return;
+    root.classList.toggle('loud', loud);
     try { sessionStorage.opened = '1'; } catch (e) { /* private mode */ }
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const w = innerWidth;
@@ -235,6 +395,7 @@ const { RIP, slashes, bleed } = (() => {
     // Each door is its own canvas showing half of one picture.
     const half = Math.ceil(w / 2);
     const leaves = [...doors.children].map((el, i) => {
+      el.getAnimations().forEach((a) => a.cancel());
       el.width = half * dpr;
       el.height = h * dpr;
       el.style.width = `${half}px`;
@@ -259,9 +420,10 @@ const { RIP, slashes, bleed } = (() => {
       shots.push({ ...spot, r: (5 + 7 * Math.random() ** 1.6) * size, at, chips: Array.from({ length: 7 }, () => ({ vx: between(-0.24, 0.24), vy: between(-0.34, 0.06), s: between(1.2, 4), spin: between(-0.02, 0.02) })) });
     }
 
+    if (loud) sound.playOpening(shots.map((s) => ({ at: s.at, pan: s.x / w * 2 - 1 })), OPEN);
     const start = performance.now();
     const frame = (now) => {
-      if (!root.classList.contains('intro')) return;
+      if (mine !== run) return;
       const t = now - start;
       let kick = 0;
       shots.forEach((s) => {
@@ -297,15 +459,195 @@ const { RIP, slashes, bleed } = (() => {
         { transform: 'rotateY(0deg)', filter: 'brightness(1)' },
         { transform: `rotateY(${i ? -97 : 97}deg)`, filter: 'brightness(.3)' },
       ], { duration: 850, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' }).finished);
-      Promise.all(swings).then(finish, finish);
+      Promise.all(swings).then(() => { if (mine === run) finish(); }, () => { /* replayed */ });
     };
     frame(start);
     root.classList.add('ready');
   };
 
-  doors.addEventListener('click', finish);
-  addEventListener('keydown', () => finish(), { once: true });
-  if (root.classList.contains('intro')) play().catch(finish);
+  // Start the opening over with sound. Only works from a tap, which is what browsers require.
+  const playLoud = async () => {
+    sound.set(true);
+    const loud = await sound.wake();
+    root.classList.add('intro');
+    scrollTo({ top: 0, behavior: 'instant' });
+    play(loud).catch(finish);
+  };
+  doors.addEventListener('click', skip);
+  document.querySelector('#loud').addEventListener('click', playLoud);
+  document.querySelector('#again').addEventListener('click', playLoud);
+  addEventListener('keydown', (e) => {
+    if (root.classList.contains('intro') && e.key !== 'Tab' && e.target.id !== 'loud') skip();
+  });
+  if (root.classList.contains('intro')) (sound.wanted() ? sound.wake() : Promise.resolve(false)).then(play).catch(finish);
+}
+
+// Blood wells up along the top of the shop name, runs down the letters and drips off the bottom.
+{
+  const title = document.querySelector('h1');
+  const canvas = title.querySelector('canvas');
+  const g = canvas.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rnd = (i) => { const x = Math.sin(i * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x); };
+  const soft = (x) => { const i = Math.floor(x); const f = x - i; return rnd(i) + (rnd(i + 1) - rnd(i)) * f * f * (3 - 2 * f); };
+  const FULL = 9000; // milliseconds until the blood has settled
+  let run = 0;
+
+  const pour = (settled) => {
+    run += 1;
+    const mine = run;
+    const style = getComputedStyle(title);
+    const em = parseFloat(style.fontSize);
+    const w = title.clientWidth;
+    const h = title.clientHeight + em * 0.42;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const layer = () => { const c = document.createElement('canvas'); c.width = w * dpr; c.height = h * dpr; const x = c.getContext('2d', { willReadFrequently: true }); x.scale(dpr, dpr); return x; };
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+
+    // Redraw the word off screen to learn the exact shape of each letter.
+    const ink = layer();
+    const word = 'REVENANT';
+    ink.font = `${em}px Rye`;
+    const box = ink.measureText(word);
+    const mark = document.createElement('span'); // sits on the baseline for a moment, to measure it
+    mark.style.cssText = 'display:inline-block;width:0;height:0';
+    title.prepend(mark);
+    const base = mark.getBoundingClientRect().bottom - title.getBoundingClientRect().top;
+    mark.remove();
+    ink.fillText(word, 0, base);
+    const cap = box.actualBoundingBoxAscent;
+    const { data, width, height } = ink.getImageData(0, 0, w * dpr, h * dpr);
+    const top = [];
+    const foot = [];
+    for (let x = 0; x < w; x += 1) {
+      const column = Math.min(width - 1, Math.round(x * dpr));
+      top[x] = -1;
+      foot[x] = -1;
+      for (let y = 0; y < height; y += 1) {
+        if (data[(y * width + column) * 4 + 3] > 140) {
+          if (top[x] < 0) top[x] = y / dpr;
+          foot[x] = y / dpr;
+        }
+      }
+    }
+    const high = (x) => top[x] >= 0 && top[x] < base - cap * 0.86;
+    const low = (x) => foot[x] > base - cap * 0.05;
+
+    const streams = [];
+    [...word].forEach((letter, n) => {
+      const from = Math.ceil(ink.measureText(word.slice(0, n)).width);
+      const to = Math.floor(ink.measureText(word.slice(0, n + 1)).width);
+      const tops = [];
+      const feet = [];
+      for (let x = from + 3; x < to - 3; x += 1) { if (high(x)) tops.push(x); if (low(x)) feet.push(x); }
+      for (let i = 0; i < 6 && tops.length; i += 1) {
+        const q = rnd(n * 31 + i * 7);
+        const x = tops[Math.floor((i + rnd(n * 17 + i)) / 6 * tops.length)];
+        streams.push({ x, y: top[x], r: em * (0.006 + 0.013 * q ** 2), long: cap * (0.16 + 0.8 * rnd(n * 13 + i * 5) ** 1.5), start: 150 + 1500 * rnd(n * 5 + i * 3), speed: 900 + 1500 * rnd(n + i * 11) });
+      }
+      // The heaviest streams run the whole letter and hang off its feet.
+      for (let i = 0; i < 2 + (n % 2) && feet.length; i += 1) {
+        const x = feet[Math.floor((i + 0.15 + 0.7 * rnd(n * 23 + i)) / (2 + (n % 2)) * feet.length)];
+        const r = em * (0.008 + 0.01 * rnd(n * 3 + i * 19));
+        const start = 300 + 1300 * rnd(n * 7 + i * 29);
+        streams.push({ x, y: top[x], r, long: foot[x] - top[x] + 4, start, speed: 1100, inside: !high(x) });
+        streams.push({ x, y: foot[x] - 2, r: r * 0.85, long: em * (0.05 + 0.24 * rnd(n * 41 + i * 3) ** 1.4), start: start + 2300, speed: 1700, hangs: true });
+      }
+    });
+
+    const drawStream = (c, s, t, thin) => {
+      const a = t - s.start;
+      if (a <= 0) return;
+      const long = s.long * (1 - Math.exp(-a / s.speed));
+      const r = s.r * thin;
+      if (long < r) return;
+      const end = s.y + long - r;
+      const wide = s.inside ? 0.7 : s.hangs ? 1.7 : 2.8;
+      c.moveTo(s.x - r * wide, s.y);
+      c.quadraticCurveTo(s.x - r * 0.75, s.y + Math.min(long * 0.3, r * 3), s.x - r * 0.66, s.y + Math.min(long * 0.5, r * 8));
+      c.lineTo(s.x - r, end);
+      c.arc(s.x, end, r, Math.PI, 0, true);
+      c.lineTo(s.x + r * 0.66, s.y + Math.min(long * 0.5, r * 8));
+      c.quadraticCurveTo(s.x + r * 0.75, s.y + Math.min(long * 0.3, r * 3), s.x + r * wide, s.y);
+      c.closePath();
+    };
+    const coat = layer();
+    const paint = (t) => {
+      // On the letters: a wet edge along the top plus the streams, trimmed to the letter shapes.
+      coat.globalCompositeOperation = 'source-over';
+      coat.clearRect(0, 0, w, h);
+      const swell = 1 - Math.exp(-t / 1300);
+      [[1, '#650705'], [0.68, '#930f0b']].forEach(([thin, color]) => {
+        coat.fillStyle = color;
+        coat.beginPath();
+        for (let x = 0; x < w; x += 1) {
+          if (high(x)) coat.rect(x, top[x] - 1, 1.6, cap * (0.02 + 0.2 * soft(x / em * 11) ** 2.2) * swell * (thin === 1 ? 1 : 0.74) + 1);
+        }
+        coat.fill();
+        coat.beginPath();
+        streams.forEach((s) => { if (!s.hangs) drawStream(coat, s, t, thin); });
+        coat.fill();
+      });
+      coat.globalCompositeOperation = 'destination-in';
+      coat.drawImage(ink.canvas, 0, 0, w, h);
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      g.drawImage(coat.canvas, 0, 0, w, h);
+      [[1, '#650705'], [0.62, '#930f0b']].forEach(([thin, color]) => {
+        g.fillStyle = color;
+        g.beginPath();
+        streams.forEach((s) => { if (s.hangs) drawStream(g, s, t, thin); });
+        g.fill();
+      });
+    };
+    if (settled || calm) { paint(FULL * 3); return; }
+
+    // Once it settles, a drop lets go every so often.
+    const hanging = streams.filter((s) => s.hangs);
+    let begin = 0;
+    let drop;
+    let next = FULL + 600;
+    const still = layer();
+    const frame = (now) => {
+      if (mine !== run) return;
+      begin = begin || now;
+      const t = now - begin;
+      if (t < FULL) {
+        paint(t);
+      } else {
+        if (!still.done) { still.drawImage(canvas, 0, 0, w, h); still.done = true; }
+        if (!drop && t > next) drop = { s: hanging[Math.floor(Math.random() * hanging.length)], t };
+        if (drop) {
+          const a = t - drop.t;
+          const { s } = drop;
+          const swell = Math.min(1, a / 900);
+          const fall = Math.max(0, a - 900);
+          const y = s.y + s.long + fall * fall * 0.0007;
+          g.clearRect(0, 0, w, h);
+          g.drawImage(still.canvas, 0, 0, w, h);
+          g.globalAlpha = Math.max(0, Math.min(1, (h - y) / (em * 0.12)));
+          g.fillStyle = '#930f0b';
+          g.beginPath();
+          g.ellipse(s.x, y - s.r * 0.6, s.r * (0.8 + 0.5 * swell), s.r * (1 + 0.8 * swell), 0, 0, 7);
+          g.fill();
+          g.globalAlpha = 1;
+          if (y > h) { drop = null; next = t + 1200 + Math.random() * 2600; }
+        }
+      }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+  };
+
+  document.fonts.load('40px Rye').then(() => {
+    if (!root.classList.contains('intro')) pour();
+    addEventListener('doorsopen', () => pour());
+    let width = innerWidth;
+    addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; pour(true); } });
+  });
 }
 
 // Show whether the shop is open right now, in Loveland time. Update this if the hours change.
@@ -355,9 +697,11 @@ new IntersectionObserver(([hero]) => {
     };
     if (calm.matches) { swap(); return; }
     if (!document.startViewTransition) { swap(); bleed()(); return; }
+    if (sound.wanted()) sound.wake();
     let start;
     document.startViewTransition(() => { swap(); start = bleed(); }).ready.then(() => {
       start();
+      sound.playClaw();
       const frames = Array.from({ length: 41 }, (_, i) => ({ clipPath: slashes(i / 40) }));
       document.documentElement.animate(frames, { duration: RIP, fill: 'both', pseudoElement: '::view-transition-new(root)' });
     }).catch(() => { document.querySelector('#blood').hidden = true; });
@@ -366,10 +710,9 @@ new IntersectionObserver(([hero]) => {
   const known = (hash) => artists.some((a) => `#${a.id}` === hash);
   document.querySelectorAll('.cards a, .tabs a, .next').forEach((link) => link.addEventListener('click', (e) => {
     e.preventDefault();
-    try { history.replaceState(null, '', link.hash); } catch (err) { /* previews may block this */ }
     go(link.hash);
   }));
-  const linked = known(location.hash);
+  const linked = toArtist && known(location.hash);
   pick(linked ? location.hash.slice(1) : 'twister');
   if (linked) document.querySelector(location.hash).scrollIntoView();
   document.fonts.ready.then(place);

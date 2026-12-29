@@ -19,15 +19,17 @@ catch (e) { document.documentElement.className = 'js intro'; }
 </head>
 <body>
 <div id="door" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
+<button type="button" id="loud">Play with sound</button>
 <canvas id="blood" aria-hidden="true" hidden></canvas>
 <header>
   <div class="left"><a class="mark" href="#top"><img src="images/logo.webp" width="640" height="640" alt="" >Revenant</a><p class="open"><b id="open" hidden></b>Tue to Sun, 12 to 8</p></div>
   <nav aria-label="Main"><a href="#artists">Artists</a><a href="#reviews">Reviews</a><a href="#visit">Visit</a></nav>
   <a class="call" href="tel:+19702785771">(970) 278-5771</a>
+  <button type="button" id="sound" aria-pressed="false" aria-label="Sound"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path class="waves" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
 </header>
 <main id="top">
   <section class="hero">
-    <h1>Revenant</h1>
+    <h1>Revenant<canvas aria-hidden="true"></canvas></h1>
     <p class="plate"><span>Tattoo Parlor</span><span>Loveland, Colorado</span><span>Est. 2020</span></p>
     <div class="story">
       <img src="images/logo.webp" width="640" height="640" alt="Revenant Tattoo logo: an eagle with a striped shield, holding two tattoo machines" fetchpriority="high">
@@ -114,7 +116,7 @@ catch (e) { document.documentElement.className = 'js intro'; }
   </section>
 </main>
 <div class="bar"><a href="tel:+19702785771">Call</a><a href="sms:+19702785771">Text</a><a href="#artists">Artists</a></div>
-<footer><img src="images/logo.webp" width="640" height="640" alt="Revenant Tattoo eagle logo" loading="lazy"><p>We’re here till we’re done.</p></footer>
+<footer><img src="images/logo.webp" width="640" height="640" alt="Revenant Tattoo eagle logo" loading="lazy"><p>We’re here till we’re done.</p><button type="button" id="again">Play the opening with sound</button></footer>
 <dialog aria-label="Larger view"><button type="button" class="x">Close</button><div class="view"></div><p></p><div class="step"><button type="button" class="prev">Previous</button><button type="button" class="next">Next</button></div></dialog>
 <script src="script.js"></script>
 </body>
