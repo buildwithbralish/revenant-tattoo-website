@@ -10,148 +10,6 @@ if (!toArtist && (reloaded || root.classList.contains('intro'))) {
   addEventListener('load', toTop);
 }
 
-// All sound is made here in code, no audio files. Browsers stay silent until the visitor taps something.
-const sound = (() => {
-  let ctx;
-  let live; // the opening's own volume, so skipping can cut it off
-  let on = false;
-  try { on = localStorage.sound === 'on'; } catch (e) { /* private mode */ }
-  const button = document.querySelector('#sound');
-  const show = () => button.setAttribute('aria-pressed', String(on));
-  show();
-
-  const noise = (c, seconds, shape) => {
-    const buffer = c.createBuffer(1, Math.ceil(c.sampleRate * seconds), c.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i += 1) data[i] = (Math.random() * 2 - 1) * (shape ? shape(i / data.length) : 1);
-    return buffer;
-  };
-  // Everything runs through a limiter, plus a short room echo.
-  const room = (c) => {
-    const master = c.createGain();
-    const limit = c.createDynamicsCompressor();
-    limit.threshold.value = -14;
-    limit.ratio.value = 14;
-    limit.attack.value = 0.001;
-    limit.release.value = 0.12;
-    const out = c.createGain();
-    out.gain.value = 0.5;
-    const echo = c.createConvolver();
-    echo.buffer = noise(c, 1.5, (v) => (1 - v) ** 4);
-    const wet = c.createGain();
-    wet.gain.value = 0.3;
-    master.connect(limit);
-    master.connect(echo).connect(wet).connect(limit);
-    limit.connect(out).connect(c.destination);
-    return master;
-  };
-  const hiss = (c, to, at, long, type, from, end, q, level, buffer) => {
-    const src = c.createBufferSource();
-    src.buffer = buffer || noise(c, long);
-    const filter = c.createBiquadFilter();
-    filter.type = type;
-    filter.Q.value = q;
-    filter.frequency.setValueAtTime(from, at);
-    filter.frequency.exponentialRampToValueAtTime(end, at + long);
-    const gain = c.createGain();
-    gain.gain.setValueAtTime(level, at);
-    gain.gain.exponentialRampToValueAtTime(0.001, at + long);
-    src.connect(filter).connect(gain).connect(to);
-    src.start(at);
-    src.stop(at + long);
-    return gain;
-  };
-  const thump = (c, to, at, long, from, end, level) => {
-    const tone = c.createOscillator();
-    tone.frequency.setValueAtTime(from, at);
-    tone.frequency.exponentialRampToValueAtTime(end, at + long);
-    const gain = c.createGain();
-    gain.gain.setValueAtTime(level, at);
-    gain.gain.exponentialRampToValueAtTime(0.001, at + long);
-    tone.connect(gain).connect(to);
-    tone.start(at);
-    tone.stop(at + long);
-  };
-
-  // shots: [{ at: milliseconds, pan: -1 to 1 }], open: when the doors swing, in milliseconds.
-  const opening = (c, to, t0, shots, open) => {
-    const crack = noise(c, 0.4);
-    shots.forEach(({ at, pan }, i) => {
-      const t = t0 + at / 1000;
-      const level = i < 2 ? 2.4 : 0.5 + Math.random() * 0.3;
-      const side = c.createStereoPanner();
-      side.pan.value = pan * 0.7;
-      side.connect(to);
-      hiss(c, side, t, 0.3, 'lowpass', 7500 + Math.random() * 2000, 350, 0.5, level, crack);
-      hiss(c, side, t, 0.05, 'highpass', 2500, 2000, 0.7, level * 0.7, crack);
-      hiss(c, side, t + 0.012, 0.07, 'bandpass', 1500, 700, 4, level * 0.9, crack);
-      thump(c, side, t, 0.2, 170, 42, level * 0.9);
-    });
-    // Boot on the door, then rusty hinges.
-    const t = t0 + open / 1000;
-    thump(c, to, t, 0.3, 120, 36, 1.1);
-    hiss(c, to, t, 0.16, 'lowpass', 1400, 200, 0.6, 0.8);
-    const hinge = c.createOscillator();
-    hinge.type = 'sawtooth';
-    const pitch = Array.from({ length: 24 }, (_, i) => 82 + 60 * Math.sin(i / 23 * Math.PI) + Math.random() * 14);
-    hinge.frequency.setValueCurveAtTime(pitch, t + 0.1, 0.8);
-    const wood = c.createBiquadFilter();
-    wood.type = 'bandpass';
-    wood.Q.value = 7;
-    wood.frequency.setValueCurveAtTime([620, 980, 1350, 1100, 700], t + 0.1, 0.8);
-    const gain = c.createGain();
-    gain.gain.setValueCurveAtTime(Array.from({ length: 40 }, (_, i) => Math.sin(i / 39 * Math.PI) * (0.7 + Math.random() * 1.3)), t + 0.1, 0.8);
-    hinge.connect(wood).connect(gain).connect(to);
-    hinge.start(t + 0.1);
-    hinge.stop(t + 0.9);
-  };
-  // Four claws a hair apart, then the page tearing away.
-  const claw = (c, to, t0) => {
-    [0, 0.022, 0.048, 0.07].forEach((late, i) => hiss(c, to, t0 + late, 0.24, 'bandpass', 5200 - i * 500, 800, 1.1, 3.4));
-    thump(c, to, t0 + 0.02, 0.2, 110, 40, 1.6);
-    const rip = noise(c, 0.55, (v) => (Math.random() < 0.12 + v * 0.3 ? 1 : 0.16) * Math.sin(Math.PI * v) ** 0.6);
-    hiss(c, to, t0 + 0.68, 0.55, 'bandpass', 1500, 3400, 0.6, 5, rip);
-    [0.3, 0.43, 0.61].forEach((at) => thump(c, to, t0 + at + Math.random() * 0.05, 0.07, 340 + Math.random() * 200, 900, 0.16));
-  };
-
-  // Call from a tap. Resolves to true once the browser really lets sound play.
-  const wake = async () => {
-    try {
-      if (!ctx) { ctx = new AudioContext(); ctx.master = room(ctx); }
-      if (ctx.state !== 'running') await Promise.race([ctx.resume(), new Promise((done) => setTimeout(done, 250))]);
-      return ctx.state === 'running';
-    } catch (e) { return false; }
-  };
-  const set = (value) => {
-    on = value;
-    show();
-    try { localStorage.sound = on ? 'on' : 'off'; } catch (e) { /* private mode */ }
-  };
-  const hush = () => {
-    if (!live) return;
-    live.gain.cancelScheduledValues(ctx.currentTime);
-    live.gain.setTargetAtTime(0, ctx.currentTime, 0.04);
-    live = null;
-  };
-  button.addEventListener('click', async () => {
-    set(!on);
-    if (!on) hush();
-    else if (await wake()) claw(ctx, ctx.master, ctx.currentTime + 0.02);
-  });
-
-  return {
-    room, opening, claw, wake, set, hush,
-    wanted: () => on,
-    playOpening: (shots, open) => {
-      hush();
-      live = ctx.createGain();
-      live.connect(ctx.master);
-      opening(ctx, live, ctx.currentTime + 0.02, shots, open);
-    },
-    playClaw: () => { if (on && ctx && ctx.state === 'running') claw(ctx, ctx.master, ctx.currentTime); },
-  };
-})();
-
 // The claw swipe and its blood, for switching between artists.
 const { RIP, slashes, bleed } = (() => {
   // The swipe: slashes are drawn, held for a beat, then torn wide open. p runs from 0 to 1.
@@ -290,9 +148,11 @@ const { RIP, slashes, bleed } = (() => {
 {
   const doors = document.querySelector('#door');
   const between = (a, b) => a + Math.random() * (b - a);
-  let run = 0;
-  const finish = () => { run += 1; root.classList.remove('intro', 'ready', 'loud'); dispatchEvent(new Event('doorsopen')); };
-  const skip = () => { sound.hush(); finish(); };
+  const finish = () => {
+    if (!root.classList.contains('intro')) return;
+    root.classList.remove('intro', 'ready');
+    dispatchEvent(new Event('doorsopen'));
+  };
   const OPEN = 1950; // when the doors are kicked in, in milliseconds
 
   // Closed, ragged outline around a point.
@@ -379,15 +239,12 @@ const { RIP, slashes, bleed } = (() => {
     c.fill();
   };
 
-  const play = async (loud) => {
-    run += 1;
-    const mine = run;
+  const play = async () => {
     toTop();
     const logo = document.querySelector('.story img');
     const loaded = Promise.all([document.fonts.ready, logo.decode().catch(() => {})]);
     await Promise.race([loaded, new Promise((done) => setTimeout(done, 2500))]);
-    if (mine !== run) return;
-    root.classList.toggle('loud', loud);
+    if (!root.classList.contains('intro')) return;
     try { sessionStorage.opened = '1'; } catch (e) { /* private mode */ }
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const w = innerWidth;
@@ -395,7 +252,6 @@ const { RIP, slashes, bleed } = (() => {
     // Each door is its own canvas showing half of one picture.
     const half = Math.ceil(w / 2);
     const leaves = [...doors.children].map((el, i) => {
-      el.getAnimations().forEach((a) => a.cancel());
       el.width = half * dpr;
       el.height = h * dpr;
       el.style.width = `${half}px`;
@@ -420,10 +276,9 @@ const { RIP, slashes, bleed } = (() => {
       shots.push({ ...spot, r: (5 + 7 * Math.random() ** 1.6) * size, at, chips: Array.from({ length: 7 }, () => ({ vx: between(-0.24, 0.24), vy: between(-0.34, 0.06), s: between(1.2, 4), spin: between(-0.02, 0.02) })) });
     }
 
-    if (loud) sound.playOpening(shots.map((s) => ({ at: s.at, pan: s.x / w * 2 - 1 })), OPEN);
     const start = performance.now();
     const frame = (now) => {
-      if (mine !== run) return;
+      if (!root.classList.contains('intro')) return;
       const t = now - start;
       let kick = 0;
       shots.forEach((s) => {
@@ -459,27 +314,15 @@ const { RIP, slashes, bleed } = (() => {
         { transform: 'rotateY(0deg)', filter: 'brightness(1)' },
         { transform: `rotateY(${i ? -97 : 97}deg)`, filter: 'brightness(.3)' },
       ], { duration: 850, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' }).finished);
-      Promise.all(swings).then(() => { if (mine === run) finish(); }, () => { /* replayed */ });
+      Promise.all(swings).then(finish, finish);
     };
     frame(start);
     root.classList.add('ready');
   };
 
-  // Start the opening over with sound. Only works from a tap, which is what browsers require.
-  const playLoud = async () => {
-    sound.set(true);
-    const loud = await sound.wake();
-    root.classList.add('intro');
-    scrollTo({ top: 0, behavior: 'instant' });
-    play(loud).catch(finish);
-  };
-  doors.addEventListener('click', skip);
-  document.querySelector('#loud').addEventListener('click', playLoud);
-  document.querySelector('#again').addEventListener('click', playLoud);
-  addEventListener('keydown', (e) => {
-    if (root.classList.contains('intro') && e.key !== 'Tab' && e.target.id !== 'loud') skip();
-  });
-  if (root.classList.contains('intro')) (sound.wanted() ? sound.wake() : Promise.resolve(false)).then(play).catch(finish);
+  doors.addEventListener('click', finish);
+  addEventListener('keydown', () => { if (root.classList.contains('intro')) finish(); });
+  if (root.classList.contains('intro')) play().catch(finish);
 }
 
 // Blood wells up along the top of the shop name, runs down the letters and drips off the bottom.
@@ -697,11 +540,9 @@ new IntersectionObserver(([hero]) => {
     };
     if (calm.matches) { swap(); return; }
     if (!document.startViewTransition) { swap(); bleed()(); return; }
-    if (sound.wanted()) sound.wake();
     let start;
     document.startViewTransition(() => { swap(); start = bleed(); }).ready.then(() => {
       start();
-      sound.playClaw();
       const frames = Array.from({ length: 41 }, (_, i) => ({ clipPath: slashes(i / 40) }));
       document.documentElement.animate(frames, { duration: RIP, fill: 'both', pseudoElement: '::view-transition-new(root)' });
     }).catch(() => { document.querySelector('#blood').hidden = true; });

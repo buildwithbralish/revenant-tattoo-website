@@ -6,7 +6,7 @@ It is a plain static site with no build step. Open `index.html` in a browser, or
 
 - `index.html`: all the words, links, artists and reviews
 - `style.css`: colors, type and layout
-- `script.js`: sound (made in code, no audio files), the blood on the shop name, the opening (saloon doors shot full of bullet holes), the claw and blood transition between artists, open/closed label, artist picker and larger photo view. Shop hours for the label are set here
+- `script.js`: the blood on the shop name, the opening (saloon doors shot full of bullet holes), the claw and blood transition between artists, open/closed label, artist picker and larger photo view. Shop hours for the label are set here
 - `images/work/` holds the small tattoo photos, `images/large/` the matching full-size ones (same file names)
 - `video/`: the shop walk-through and four tattoo videos
 
