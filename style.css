@@ -30,7 +30,9 @@ header{position:fixed;z-index:5;inset:0 0 auto;height:64px;display:flex;align-it
 header.solid{background:var(--black)}
 .left{margin-right:auto;display:grid;align-items:center}
 .left>*{grid-area:1/1;transition:opacity .25s,visibility .25s}
-.mark{display:flex;align-items:center;gap:12px;font-size:26px;text-decoration:none}
+.mark{display:flex;align-items:center;gap:12px;font-size:clamp(20px,2.6vw,26px);white-space:nowrap;text-decoration:none}
+.mark img{flex:none}
+.call{white-space:nowrap}
 .mark img{width:44px}
 .open{margin:0}
 .open b{margin-right:12px;font-weight:600;color:var(--grey)}
@@ -260,7 +262,7 @@ dialog button:hover{text-decoration:underline;text-underline-offset:5px}
 @media(max-width:760px){
   header{height:52px}
   header nav,.call{display:none}
-  .mark{font-size:22px}
+  .mark{font-size:min(22px,5.6vw)}
   .mark img{width:38px}
   .hero{padding-top:62px}
   .story{grid-template-columns:minmax(0,1fr);gap:22px}
