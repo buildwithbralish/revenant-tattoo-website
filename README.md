@@ -6,10 +6,10 @@ It is a plain static site with no build step. Open `index.html` in a browser, or
 
 - `index.html`: all the words, links, artists and reviews
 - `style.css`: colors, type and layout
-- `script.js`: the claw opening, open/closed label, photo rows and larger photo view. Shop hours for the label are set here
+- `script.js`: the claw opening, open/closed label, artist picker and larger photo view. Shop hours for the label are set here
 - `images/work/` holds the small tattoo photos, `images/large/` the matching full-size ones (same file names)
 - `video/`: the shop walk-through and four tattoo videos
 
-To add a tattoo, put a small and a large copy of the photo in those two folders and copy one of the links inside that artist's `<div class="reel">`.
+To add a tattoo, put a small and a large copy of the photo in those two folders and copy one of the links inside that artist's `<div class="grid">`.
 
 Photos, bios and reviews come from the Cromega Agents draft (December 2026).

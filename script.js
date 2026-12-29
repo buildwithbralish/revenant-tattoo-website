@@ -16,8 +16,9 @@
   ];
 
   const play = async () => {
-    const first = document.querySelector('.panels img');
-    await Promise.race([first.decode().catch(() => {}), new Promise((done) => setTimeout(done, 2500))]);
+    const pics = [...document.querySelectorAll('.cards img')].slice(0, 4);
+    const loaded = Promise.all([document.fonts.ready, ...pics.map((img) => img.decode().catch(() => {}))]);
+    await Promise.race([loaded, new Promise((done) => setTimeout(done, 2500))]);
     try { sessionStorage.claw = '1'; } catch (e) { /* private mode */ }
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const w = innerWidth;
@@ -63,7 +64,7 @@
         // A thin lit lip on one side gives the tear some depth.
         g.globalCompositeOperation = 'source-atop';
         trace(b);
-        g.strokeStyle = `rgba(234,223,202,${0.5 * (1 - open)})`;
+        g.strokeStyle = `rgba(234,223,202,${0.95 * (1 - open)})`;
         g.lineWidth = 2.5;
         g.stroke();
       });
@@ -90,32 +91,37 @@
   label.hidden = false;
 }
 
-// Give the menu a solid background once the opening photos scroll away.
+// Give the menu a solid background once the shop name scrolls away.
 new IntersectionObserver(([hero]) => {
   document.querySelector('header').classList.toggle('solid', !hero.isIntersecting);
 }, { rootMargin: '-70px 0px 0px' }).observe(document.querySelector('.hero h1'));
 
-// A piece of each artist's work follows the cursor over the list of names.
-if (matchMedia('(hover: hover)').matches) {
-  const peek = document.querySelector('.peek');
-  const list = document.querySelector('.index ul');
-  list.addEventListener('pointermove', (e) => {
-    const link = e.target.closest('a');
-    if (!link) return;
-    if (peek.getAttribute('src') !== link.dataset.img) peek.src = link.dataset.img;
-    peek.hidden = false;
-    const y = Math.min(innerHeight - 344, Math.max(10, e.clientY - 167));
-    peek.style.transform = `translate(${Math.min(innerWidth - 270, e.clientX + 28)}px, ${y}px)`;
-  });
-  list.addEventListener('pointerleave', () => { peek.hidden = true; });
+// Show one artist at a time. The cards, the sticky names and links such as #serena all pick an artist.
+{
+  const artists = [...document.querySelectorAll('.artist')];
+  const links = [...document.querySelectorAll('.cards a, .tabs a')];
+  const pick = (id) => {
+    artists.forEach((a) => a.classList.toggle('on', a.id === id));
+    links.forEach((a) => {
+      if (a.hash === `#${id}`) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  };
+  const known = (hash) => artists.some((a) => `#${a.id}` === hash);
+  links.forEach((link) => link.addEventListener('click', (e) => {
+    e.preventDefault();
+    pick(link.hash.slice(1));
+    try { history.replaceState(null, '', link.hash); } catch (err) { /* previews may block this */ }
+    document.querySelector(link.hash).scrollIntoView();
+  }));
+  const linked = known(location.hash);
+  pick(linked ? location.hash.slice(1) : 'twister');
+  if (linked) document.querySelector(location.hash).scrollIntoView();
+  document.querySelectorAll('.more').forEach((button) => button.addEventListener('click', () => {
+    button.previousElementSibling.classList.add('all');
+    button.remove();
+  }));
 }
-
-// Arrows for each artist's row of work.
-document.querySelectorAll('.nav button').forEach((button) => button.addEventListener('click', () => {
-  const reel = button.closest('.artist').querySelector('.reel');
-  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  reel.scrollBy({ left: button.dataset.d * reel.clientWidth * 0.75, behavior: smooth ? 'smooth' : 'auto' });
-}));
 
 // Larger view. Without JavaScript the links open the image itself.
 {
@@ -134,11 +140,11 @@ document.querySelectorAll('.nav button').forEach((button) => button.addEventList
     view.replaceChildren(el);
     caption.textContent = label;
   };
-  document.querySelectorAll('.reel').forEach((reel) => reel.addEventListener('click', (e) => {
+  document.querySelectorAll('.grid').forEach((grid) => grid.addEventListener('click', (e) => {
     const link = e.target.closest('a');
     if (!link) return;
     e.preventDefault();
-    set = [...reel.querySelectorAll('a')];
+    set = [...grid.querySelectorAll('a')].filter((a) => a.offsetParent);
     show(set.indexOf(link));
     dialog.showModal();
   }));
