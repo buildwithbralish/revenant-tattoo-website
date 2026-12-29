@@ -120,7 +120,7 @@ details img{width:min(100%,280px);margin-top:18px}
 .js .long:not(.all) a:nth-child(n+10){display:none}
 .more{margin-top:16px;width:100%}
 html:not(.js) .more{display:none}
-.next{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin-top:28px;padding-top:18px;border-top:1px solid var(--rule);text-decoration:none}
+a.next{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 24px;margin-top:28px;padding-top:18px;border-top:1px solid var(--rule);text-decoration:none}
 .next span{color:var(--grey)}
 .next b{font:400 clamp(24px,2.6vw,40px)/1.2 Rye,Rockwell,serif}
 .next:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
@@ -172,22 +172,39 @@ dt{color:var(--grey)}
 dd{margin:0}
 footer{display:flex;align-items:center;gap:20px;padding:36px var(--g);border-top:1px solid var(--rule)}
 footer img{width:72px}
-footer p{margin:0;font-family:Rye,serif;font-size:22px}
+footer p{margin:0;text-wrap:balance;font-family:Rye,serif;font-size:22px}
 .bar{display:none}
 
 dialog{border:0;padding:0;background:none;color:var(--bone);width:min(94vw,900px);max-height:98dvh;text-align:center}
-dialog::backdrop{background:rgb(5 5 5/.96)}
+dialog::backdrop{background:#080605}
 .view img,.view video{margin:auto;max-height:80dvh;width:auto}
 dialog p{margin:10px 0 0}
 dialog button{min-height:44px;padding:6px 18px}
 dialog button:hover{text-decoration:underline;text-underline-offset:5px}
 .step{display:flex;justify-content:center;gap:16px}
+.step .next{display:block;margin:0;border:0}
 
 @media(max-width:1000px){
   blockquote p{text-align:left}
   .cards{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:24px}
   .artist{grid-template-columns:minmax(0,1fr)}
   .who{position:static}
+  dd a{display:inline-block;padding-block:9px}
+  dd br+a{margin-top:-4px}
+}
+/* Tablets and phones held sideways: photo beside the words. */
+@media(min-width:600px) and (max-width:1000px){
+  .who:has(>img){display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,40px);align-items:start}
+  .who>img{margin:0;aspect-ratio:4/5}
+}
+/* Short screens: only the header stays put, and photos fit the height. */
+@media(max-height:480px){
+  .tabs.tabs{position:relative;top:0}
+  .artist.artist{scroll-margin-top:114px}
+  .view img,.view video{max-height:62dvh}
+  dialog p{margin-top:2px}
+  dialog button{min-height:40px}
+  .bar.bar a{min-height:44px}
 }
 @media(max-width:760px){
   header{height:52px}
@@ -211,15 +228,21 @@ dialog button:hover{text-decoration:underline;text-underline-offset:5px}
   .dateline span:nth-child(2){display:none}
   .columns{grid-template-columns:minmax(0,1fr)}
   .columns>div,.columns>div:nth-child(n){padding:0;border:0;order:0}
-  .columns>div+div{margin-top:24px;padding-top:24px;border-top:1px solid}
+  .columns>div:nth-child(n+2){margin-top:24px;padding-top:24px;border-top:1px solid}
   .visit{grid-template-columns:minmax(0,1fr)}
   .visit>div{order:-1}
+  dl{gap:26px 18px}
   .actions .btn{flex:1 1 auto}
   .visit .actions .btn{flex-basis:100%}
   .bar{position:fixed;z-index:6;inset:auto 0 0;display:grid;grid-template-columns:1fr 1fr 1fr;background:var(--paper);color:var(--ink);padding-bottom:env(safe-area-inset-bottom,0px)}
   .bar a{display:grid;place-items:center;min-height:56px;font-weight:650;text-decoration:none}
   .bar a+a{border-left:1px solid #bfae8e}
   footer{padding-bottom:92px}
+}
+@media(max-width:350px){
+  .plate{font-size:4.3vw}
+  .plate span:last-child{display:none}
+  dl{grid-template-columns:minmax(0,1fr)}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}

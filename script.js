@@ -359,6 +359,11 @@ const { RIP, slashes, bleed } = (() => {
     const style = getComputedStyle(title);
     const em = parseFloat(style.fontSize);
     const w = title.clientWidth;
+    if (!w) { // the page has no size yet, so wait until it does
+      const wait = new ResizeObserver(() => { if (title.clientWidth) { wait.disconnect(); if (mine === run) pour(settled); } });
+      wait.observe(title);
+      return;
+    }
     const h = title.clientHeight + em * 0.42;
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const layer = () => { const c = document.createElement('canvas'); c.width = w * dpr; c.height = h * dpr; const x = c.getContext('2d', { willReadFrequently: true }); x.scale(dpr, dpr); return x; };
