@@ -565,10 +565,12 @@ const { RIP, slashes, bleed } = (() => {
 {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
   const get = (type) => parts.find((p) => p.type === type).value;
-  const isOpen = get('weekday') !== 'Mon' && Number(get('hour')) >= 12 && Number(get('hour')) < 20;
+  const hour = Number(get('hour'));
+  // Sure to be open noon to 6. From 6 to 8 it depends on how busy the day is.
+  const day = get('weekday') !== 'Mon' && hour >= 12 && hour < 20;
   const label = document.querySelector('#open');
-  label.textContent = isOpen ? 'Open now' : 'Closed now';
-  label.classList.toggle('on', isOpen);
+  label.textContent = !day ? 'Closed now' : hour < 18 ? 'Open now' : 'Call first';
+  label.classList.toggle('on', day);
   label.hidden = false;
 }
 

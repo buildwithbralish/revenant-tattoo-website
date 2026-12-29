@@ -34,7 +34,7 @@ header.solid{background:var(--black)}
 .mark img{flex:none}
 .call{white-space:nowrap}
 .mark img{width:44px}
-.open{margin:0}
+.open{margin:0;font-size:min(1em,4.6vw);white-space:nowrap}
 .open b{margin-right:12px;font-weight:600;color:var(--grey)}
 .open b.on{color:#f3a56b}
 header:not(.solid) .mark,header.solid .open{opacity:0;visibility:hidden}
