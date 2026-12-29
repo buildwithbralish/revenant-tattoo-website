@@ -70,6 +70,9 @@ html:not(.js) .tabs a[aria-current]{color:var(--bone)}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-old(tabs){display:none}
 ::view-transition-new(tabs){animation:none}
+#blood{position:fixed;inset:0;z-index:15;width:100%;height:100%;pointer-events:none;view-transition-name:blood}
+::view-transition-old(blood){display:none}
+::view-transition-new(blood),::view-transition-group(blood){animation:none}
 
 .artist{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,4vw,72px);align-items:start;padding:clamp(28px,3vw,48px) var(--g);scroll-margin-top:75px}
 .js .artist:not(.on){display:none}

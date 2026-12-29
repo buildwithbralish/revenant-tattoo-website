@@ -126,43 +126,148 @@ new IntersectionObserver(([hero]) => {
     place();
   };
 
-  // Four claw slashes as one polygon. reach: how far they have been drawn. spread: how far they have torn open.
-  const slashes = (reach, spread) => {
+  // The swipe: slashes are drawn, held for a beat, then torn wide open. p runs from 0 to 1.
+  const RIP = 1250;
+  const STEPS = 120;
+  const noise = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  const smooth = (x) => { const i = Math.floor(x); const f = x - i; return noise(i) + (noise(i + 1) - noise(i)) * f * f * (3 - 2 * f); };
+  const ease = (x) => Math.min(1, Math.max(0, x));
+  const reachAt = (p) => 1 - (1 - ease(p / 0.17)) ** 2;
+  const spreadAt = (p) => ease((p - 0.52) / 0.48) ** 2.2;
+
+  // The two edges of each of the four slashes, in screen pixels.
+  const edges = (p) => {
+    const reach = reachAt(p);
+    const spread = spreadAt(p);
     const w = innerWidth;
     const h = innerHeight;
     const angle = Math.atan2(h, -w * 0.45);
     const L = Math.hypot(w, h) * 1.5;
     const band = L / 4;
-    const steps = 22;
-    const points = [];
-    const add = (s, o) => points.push(`${(w / 2 + s * Math.cos(angle) - o * Math.sin(angle)).toFixed(1)}px ${(h / 2 + s * Math.sin(angle) + o * Math.cos(angle)).toFixed(1)}px`);
-    for (let k = 0; k < 4; k += 1) {
+    return [0, 1, 2, 3].map((k) => {
       const middle = (k - 1.5) * (band * 0.42 + spread * band * 0.58);
-      const side = (sign, i) => {
-        const v = i / steps;
-        const jag = 0.75 + 0.5 * Math.abs(Math.sin(i * 7.3 + k * 2.1 + sign));
+      return [-1, 1].map((sign) => Array.from({ length: STEPS + 1 }, (_, i) => {
+        const v = i / STEPS;
+        const jag = 0.55 + 0.6 * smooth(i * 0.22 + k * 40 + sign * 9) + 0.22 * noise(i + k * 300 + sign * 70);
         const claw = Math.sin(Math.PI * v) ** 0.7 * band * 0.075 * jag;
-        add((v * reach - 0.5) * L, middle + sign * (reach * claw + spread * band * 0.56));
-      };
-      for (let i = 0; i <= steps; i += 1) side(-1, i);
-      for (let i = steps; i >= 0; i -= 1) side(1, i);
-    }
-    return `polygon(${points.join(',')})`;
+        const s = (v * reach - 0.5) * L;
+        const o = middle + sign * (reach * claw + spread * band * 0.56);
+        return [w / 2 + s * Math.cos(angle) - o * Math.sin(angle), h / 2 + s * Math.sin(angle) + o * Math.cos(angle)];
+      }));
+    });
   };
+  const slashes = (p) => `polygon(${edges(p).flatMap(([a, b]) => [...a, ...b.reverse()]).map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
+
+  // Blood wells up along the cuts, sprays off the swipe, runs down, then leaves with the torn page.
+  const canvas = document.querySelector('#blood');
+  const g = canvas.getContext('2d');
+  let run = 0;
+  const bleed = () => {
+    run += 1;
+    const mine = run;
+    const w = innerWidth;
+    const h = innerHeight;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const scale = Math.min(1.25, Math.max(0.7, w / 1100));
+    const pick1 = (a, b) => a + Math.random() * (b - a);
+    const cuts = edges(0.5);
+    const inView = ([x, y]) => x > -20 && x < w + 20 && y > -20 && y < h;
+    // Drips hang from the lower lip of each cut and stay with it as the page tears away.
+    const drips = cuts.flatMap(([, low], k) => {
+      const spots = low.map((at, i) => i).filter((i) => inView(low[i]));
+      const count = Math.round(spots.length / 4.2);
+      return Array.from({ length: count }, () => {
+        const i = spots[Math.floor(Math.random() * spots.length)];
+        const big = Math.random() ** 2.2;
+        return { k, i, r: (1 + big * 2.6) * scale, fall: (14 + big * 190 + Math.random() * 40) * scale, start: 70 + (i / STEPS) * 210 + Math.random() * 240, speed: 260 + Math.random() * 420 };
+      });
+    });
+    const spray = cuts.flatMap(([, low]) => low.filter(inView).flatMap(([x, y], i) => (i % 3 ? [] : [0, 1, 2].map(() => ({
+      x, y, r: (0.5 + 2.6 * Math.random() ** 3) * scale, long: pick1(1, 2.6), vx: pick1(-0.5, 0.12) * scale, vy: pick1(-0.1, 0.55) * scale, start: 40 + i * 2,
+    })))));
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.hidden = false;
+    let begin = 0;
+    const frame = (now) => {
+      if (mine !== run) return;
+      begin = begin || now;
+      const t = now - begin;
+      const p = t / RIP;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+
+      // Wet, ragged edges with drips running out of them, carried off as the page tears.
+      const wet = 1 - ease((p - 0.84) / 0.16);
+      if (wet > 0) {
+        const swell = ease((t - 30) / 420);
+        const now4 = edges(Math.min(p, 1));
+        g.globalAlpha = wet;
+        const shapes = (grow, color) => {
+          g.fillStyle = color;
+          g.beginPath();
+          now4.forEach((pair, k) => pair.forEach((line, side) => {
+            const out = side ? 1 : -1;
+            const thick = (i) => Math.sin(Math.PI * i / STEPS) ** 0.5 * swell * scale * grow * (1 + 15 * smooth(i * 0.19 + k * 31 + side * 17) ** 2.4 + 4 * noise(i * 3 + k + side));
+            line.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+            for (let i = STEPS; i >= 0; i -= 1) g.lineTo(line[i][0] + out * thick(i) * 0.75, line[i][1] + out * thick(i) * 0.65);
+            g.closePath();
+          }));
+          drips.forEach((d) => {
+            const a = t - d.start;
+            if (a < 0) return;
+            const [x, y] = now4[d.k][1][d.i];
+            const run2 = d.fall * (1 - Math.exp(-a / d.speed)) * grow;
+            const q = d.r * grow;
+            const top = y - 2;
+            const end = y + run2;
+            const flare = q * 2.6;
+            const neck = y + Math.min(run2 * 0.5, q * 7);
+            g.moveTo(x - flare, top);
+            g.quadraticCurveTo(x - q * 0.7, y + 2, x - q * 0.62, neck);
+            g.lineTo(x - q, end - q);
+            g.arc(x, end, q, Math.PI, 0, true);
+            g.lineTo(x + q * 0.62, neck);
+            g.quadraticCurveTo(x + q * 0.7, y + 2, x + flare, top);
+            g.closePath();
+          });
+          g.fill('nonzero');
+        };
+        shapes(1, '#5a0504');
+        shapes(0.62, '#8c0d0a');
+      }
+
+      const fade = 1 - ease((t - 1150) / 450);
+      g.fillStyle = '#7d0a08';
+      spray.forEach((d) => {
+        const a = t - d.start;
+        if (a < 0) return;
+        const go = 190 * (1 - Math.exp(-a / 110));
+        g.globalAlpha = fade;
+        g.beginPath();
+        g.ellipse(d.x + d.vx * go, d.y + d.vy * go, d.r, d.r * d.long, Math.atan2(d.vy, d.vx) - Math.PI / 2, 0, 7);
+        g.fill();
+      });
+      g.globalAlpha = 1;
+      if (t < 1650) requestAnimationFrame(frame);
+      else canvas.hidden = true;
+    };
+    return () => requestAnimationFrame(frame);
+  };
+
   const go = (hash) => {
     const swap = () => {
       pick(hash.slice(1));
       document.querySelector(hash).scrollIntoView({ behavior: 'instant' });
     };
-    if (!document.startViewTransition || calm.matches) { swap(); return; }
-    document.startViewTransition(swap).ready.then(() => {
-      document.documentElement.animate([
-        { clipPath: slashes(0, 0), easing: 'ease-out' },
-        { clipPath: slashes(1, 0), offset: 0.36 },
-        { clipPath: slashes(1, 0), offset: 0.48, easing: 'cubic-bezier(.6,0,.9,.6)' },
-        { clipPath: slashes(1, 1) },
-      ], { duration: 720, fill: 'both', pseudoElement: '::view-transition-new(root)' });
-    }).catch(() => { /* skipped by a faster second tap */ });
+    if (calm.matches) { swap(); return; }
+    if (!document.startViewTransition) { swap(); bleed()(); return; }
+    let start;
+    document.startViewTransition(() => { swap(); start = bleed(); }).ready.then(() => {
+      start();
+      const frames = Array.from({ length: 41 }, (_, i) => ({ clipPath: slashes(i / 40) }));
+      document.documentElement.animate(frames, { duration: RIP, fill: 'both', pseudoElement: '::view-transition-new(root)' });
+    }).catch(() => { canvas.hidden = true; });
   };
 
   const known = (hash) => artists.some((a) => `#${a.id}` === hash);
