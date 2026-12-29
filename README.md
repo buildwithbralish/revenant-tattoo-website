@@ -1,14 +1,15 @@
 # Revenant Tattoo website
 
-New website for Revenant Tattoo Gallery, 114 S. Main St., Huntersville, NC.
+New website for Revenant Tattoo Parlor, 505 N Cleveland Ave, Loveland, Colorado.
 
 It is a plain static site with no build step. Open `index.html` in a browser, or upload the folder to any web host.
 
-- `index.html`: all the words, links and artist listings
+- `index.html`: all the words, links, artists and reviews
 - `style.css`: colors, type and layout
-- `script.js`: the style filter and the photo viewer
-- `images/`, `fonts/`: photos and self-hosted fonts
+- `script.js`: open/closed line, "show all" buttons and the photo viewer
+- `images/work/` holds the small tattoo photos, `images/large/` the matching full-size ones (same file names)
+- `video/`: the shop walk-through and four tattoo videos
 
-To add an artist, copy an `<article class="artist">` block in `index.html`. Its `data-styles` list must match the filter button names, separated by `|`.
+To add a tattoo, put a small and a large copy of the photo in those two folders and copy one of the links inside that artist's `<div class="wall">`.
 
-Artist words and photos come from the shop's previous site, revenanttattoo.simdif.com.
+Photos, bios and reviews come from the Cromega Agents draft (December 2026).
