@@ -10,15 +10,15 @@
 <link rel="preload" href="fonts/rye.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>
-// Show the claw opening once per visit, unless the visitor prefers less motion.
+// Show the saloon door opening once per visit, unless the visitor prefers less motion.
 document.documentElement.className = 'js';
-try { if (!sessionStorage.claw && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.className = 'js intro'; }
+try { if (!sessionStorage.opened && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.className = 'js intro'; }
 catch (e) { document.documentElement.className = 'js intro'; }
 </script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TattooParlor", "name": "Revenant Tattoo Parlor", "telephone": "+1-970-278-5771", "foundingDate": "2020", "address": {"@type": "PostalAddress", "streetAddress": "505 N Cleveland Ave", "addressLocality": "Loveland", "addressRegion": "CO", "postalCode": "80537", "addressCountry": "US"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "12:00", "closes": "20:00"}], "sameAs": ["https://www.instagram.com/officialrevenanttattoo/", "https://www.facebook.com/officialrevenanttattooparlor/"]}</script>
 </head>
 <body>
-<canvas id="claw" aria-hidden="true"></canvas>
+<div id="door" aria-hidden="true"><canvas></canvas><canvas></canvas></div>
 <canvas id="blood" aria-hidden="true" hidden></canvas>
 <header>
   <div class="left"><a class="mark" href="#top"><img src="images/logo.webp" width="640" height="640" alt="" >Revenant</a><p class="open"><b id="open" hidden></b>Tue to Sun, 12 to 8</p></div>

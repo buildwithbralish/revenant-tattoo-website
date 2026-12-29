@@ -1,131 +1,5 @@
-// Claw opening: four slashes rip through the logo on black, then tear open onto the page.
-{
-  const root = document.documentElement;
-  const canvas = document.querySelector('#claw');
-  const g = canvas.getContext('2d');
-  const rand = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-  const clamp = (v) => Math.min(1, Math.max(0, v));
-  const finish = () => root.classList.remove('intro', 'ready');
-
-  // y offset, start, end, width, delay. The outer claws are shorter and thinner, like a real swipe.
-  const claws = [
-    { y: -1.62, from: 0.13, to: 0.8, wide: 0.17, late: 70 },
-    { y: -0.56, from: 0.03, to: 0.95, wide: 0.31, late: 0 },
-    { y: 0.52, from: 0.05, to: 0.99, wide: 0.33, late: 25 },
-    { y: 1.55, from: 0.16, to: 0.86, wide: 0.2, late: 95 },
-  ];
-
-  const play = async () => {
-    const logo = document.querySelector('.story img');
-    const loaded = Promise.all([document.fonts.ready, logo.decode().catch(() => {})]);
-    await Promise.race([loaded, new Promise((done) => setTimeout(done, 2500))]);
-    try { sessionStorage.claw = '1'; } catch (e) { /* private mode */ }
-    const dpr = Math.min(devicePixelRatio || 1, 2);
-    const w = innerWidth;
-    const h = innerHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    const angle = Math.atan2(h * 1.15, -w * 0.62 - h * 0.12);
-    const L = Math.min(Math.hypot(w, h) * 1.02, h * 1.35);
-    const s = Math.min(L * 0.15, w * 0.24);
-    const start = performance.now();
-    const N = 150;
-
-    const edge = (c, k, p, grow, sign) => Array.from({ length: N + 1 }, (_, i) => {
-      const u = c.from + (c.to - c.from) * p * (i / N);
-      const v = i / N;
-      const taper = Math.min(1, v * 5) ** 0.7 * (1 - v ** 5);
-      const tear = 0.8 + 0.28 * Math.sin(u * 23 + k * 2 + sign) + 0.34 * (rand(k * 997 + Math.round(u * 210) + (sign > 0 ? 400 : 0)) - 0.5);
-      const bow = Math.sin(u * Math.PI) * s * 0.42;
-      return [(u - 0.5) * L * (1 + grow * 0.9), c.y * s - bow + sign * (s * c.wide * 0.5 * taper * tear + grow * L * (0.5 + 0.1 * tear))];
-    });
-    const trace = (points) => { g.beginPath(); points.forEach(([x, y]) => g.lineTo(x, y)); };
-
-    const frame = (now) => {
-      if (!root.classList.contains('intro')) return;
-      const t = now - start - 450; // hold on the logo first
-      const open = clamp((t - 1050) / 750);
-      const grow = open ** 3;
-      const jolt = t > 380 && t < 800 ? Math.sin(t / 11) * 5 * (1 - (t - 380) / 420) : 0;
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.globalCompositeOperation = 'source-over';
-      g.fillStyle = '#050505';
-      g.fillRect(0, 0, w, h);
-      g.translate(w / 2 + jolt, h / 2 + jolt * 0.6);
-      if (logo.naturalWidth) {
-        const size = Math.min(w * 0.72, h * 0.6, 520);
-        g.globalAlpha = clamp((t + 450) / 250);
-        g.drawImage(logo, -size / 2, -size / 2, size, size);
-        g.globalAlpha = 1;
-      }
-      g.rotate(angle);
-      claws.forEach((c, k) => {
-        const p = clamp((t - 380 - c.late) / 240);
-        if (p === 0) return;
-        const a = edge(c, k, 1 - (1 - p) ** 2, grow, -1);
-        const b = edge(c, k, 1 - (1 - p) ** 2, grow, 1);
-        g.globalCompositeOperation = 'destination-out';
-        trace(a.concat([...b].reverse()));
-        g.fill();
-        // A thin lit lip on one side gives the tear some depth.
-        g.globalCompositeOperation = 'source-atop';
-        trace(b);
-        g.strokeStyle = `rgba(234,223,202,${0.95 * (1 - open)})`;
-        g.lineWidth = 2.5;
-        g.stroke();
-      });
-      if (open < 1) requestAnimationFrame(frame);
-      else finish();
-    };
-    frame(start);
-    root.classList.add('ready');
-  };
-
-  canvas.addEventListener('click', finish);
-  addEventListener('keydown', () => finish(), { once: true });
-  if (root.classList.contains('intro')) play().catch(finish);
-}
-
-// Show whether the shop is open right now, in Loveland time. Update this if the hours change.
-{
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
-  const get = (type) => parts.find((p) => p.type === type).value;
-  const isOpen = get('weekday') !== 'Mon' && Number(get('hour')) >= 12 && Number(get('hour')) < 20;
-  const label = document.querySelector('#open');
-  label.textContent = isOpen ? 'Open now' : 'Closed now';
-  label.classList.toggle('on', isOpen);
-  label.hidden = false;
-}
-
-// Give the menu a solid background once the shop name scrolls away.
-new IntersectionObserver(([hero]) => {
-  document.querySelector('header').classList.toggle('solid', !hero.isIntersecting);
-}, { rootMargin: '-70px 0px 0px' }).observe(document.querySelector('.hero h1'));
-
-// Show one artist at a time. The cards, the sticky names and links such as #serena all pick an artist.
-{
-  const artists = [...document.querySelectorAll('.artist')];
-  const tabs = document.querySelector('.tabs');
-  const plank = document.querySelector('.plank');
-  const links = [...document.querySelectorAll('.cards a, .tabs a')];
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
-
-  // Slide the sign plate behind the chosen name.
-  const place = () => {
-    const tab = tabs.querySelector('[aria-current]');
-    plank.style.width = `${tab.offsetWidth}px`;
-    plank.style.transform = `translateX(${tab.offsetLeft}px)`;
-    tabs.scrollTo({ left: tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' });
-  };
-  const pick = (id) => {
-    artists.forEach((a) => a.classList.toggle('on', a.id === id));
-    links.forEach((a) => {
-      if (a.hash === `#${id}`) a.setAttribute('aria-current', 'true');
-      else a.removeAttribute('aria-current');
-    });
-    place();
-  };
-
+// The claw swipe and its blood, for switching between artists.
+const { RIP, slashes, bleed } = (() => {
   // The swipe: slashes are drawn, held for a beat, then torn wide open. p runs from 0 to 1.
   const RIP = 1250;
   const STEPS = 120;
@@ -255,6 +129,225 @@ new IntersectionObserver(([hero]) => {
     return () => requestAnimationFrame(frame);
   };
 
+  return { RIP, slashes, bleed };
+})();
+
+// Opening: the saloon doors are shot full of holes, then swing open. Click or press a key to skip.
+{
+  const root = document.documentElement;
+  const doors = document.querySelector('#door');
+  const between = (a, b) => a + Math.random() * (b - a);
+  const finish = () => root.classList.remove('intro', 'ready');
+  const OPEN = 1950; // when the doors are kicked in, in milliseconds
+
+  // Closed, ragged outline around a point.
+  const ragged = (c, x, y, r, rough) => {
+    c.beginPath();
+    for (let i = 0; i < 16; i += 1) {
+      const a = i / 16 * Math.PI * 2;
+      const q = r * between(1 - rough, 1 + rough);
+      c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q);
+    }
+    c.closePath();
+  };
+
+  const planks = (c, w, h, logo) => {
+    const wide = Math.max(74, w / 11);
+    for (let x = 0, n = 0; x < w; x += wide, n += 1) {
+      const tone = between(0, 9);
+      c.fillStyle = `rgb(${30 + tone},${20 + tone * 0.7},${13 + tone * 0.5})`;
+      c.fillRect(x, 0, wide + 1, h);
+      for (let i = 0; i < 26; i += 1) {
+        const at = x + between(3, wide - 3);
+        const sway = between(-7, 7);
+        c.strokeStyle = `rgba(${Math.random() < 0.6 ? '0,0,0' : '120,82,50'},${between(0.05, 0.22)})`;
+        c.lineWidth = between(0.5, 1.8);
+        c.beginPath();
+        c.moveTo(at, 0);
+        c.bezierCurveTo(at + sway, h * 0.3, at - sway, h * 0.7, at + sway * 0.4, h);
+        c.stroke();
+      }
+      c.fillStyle = '#050302';
+      c.fillRect(x - 1.5, 0, 3, h);
+    }
+    const shade = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.2, w / 2, h / 2, Math.hypot(w, h) * 0.56);
+    shade.addColorStop(0, 'rgba(0,0,0,0)');
+    shade.addColorStop(1, 'rgba(0,0,0,.72)');
+    c.fillStyle = shade;
+    c.fillRect(0, 0, w, h);
+    const size = Math.min(w * 0.72, h * 0.6, 520);
+    if (logo.naturalWidth) c.drawImage(logo, (w - size) / 2, (h - size) / 2, size, size);
+  };
+
+  // One bullet hole: scorched rim, splintered wood along the grain, daylight behind.
+  const hole = (c, { x, y, r }) => {
+    const glow = c.createRadialGradient(x, y, 0, x, y, r * 6);
+    glow.addColorStop(0, 'rgba(255,205,125,.2)');
+    glow.addColorStop(0.4, 'rgba(255,195,110,.06)');
+    glow.addColorStop(1, 'rgba(255,190,100,0)');
+    c.globalCompositeOperation = 'lighter';
+    c.fillStyle = glow;
+    c.fillRect(x - r * 6, y - r * 6, r * 12, r * 12);
+    c.globalCompositeOperation = 'source-over';
+    ragged(c, x, y, r * 2.1, 0.3);
+    c.fillStyle = 'rgba(8,4,2,.7)';
+    c.fill();
+    for (let i = 0; i < 16; i += 1) {
+      const a = between(0, Math.PI * 2);
+      const long = r * between(1.3, 2.1) * (1 + Math.abs(Math.sin(a)) ** 3 * between(0, 1.3));
+      c.fillStyle = ['#8f6338', '#6b4828', '#46301c', '#b08150'][i % 4];
+      c.beginPath();
+      c.moveTo(x + Math.cos(a - 0.2) * r * 0.9, y + Math.sin(a - 0.2) * r * 0.9);
+      c.lineTo(x + Math.cos(a) * long, y + Math.sin(a) * long);
+      c.lineTo(x + Math.cos(a + 0.2) * r * 0.9, y + Math.sin(a + 0.2) * r * 0.9);
+      c.fill();
+    }
+    [-1, 1].forEach((way) => {
+      if (Math.random() < 0.25) return;
+      const long = r * between(3, 8);
+      const sway = between(-r, r) * 0.6;
+      c.fillStyle = 'rgba(255,205,135,.5)';
+      c.beginPath();
+      c.moveTo(x - r * 0.22, y);
+      c.quadraticCurveTo(x + sway, y + way * long * 0.5, x + sway * 0.6, y + way * long);
+      c.quadraticCurveTo(x + sway + r * 0.12, y + way * long * 0.5, x + r * 0.22, y);
+      c.fill();
+    });
+    ragged(c, x, y, r * 1.12, 0.16);
+    c.fillStyle = '#140b06';
+    c.fill();
+    ragged(c, x + r * 0.08, y + r * 0.1, r * 0.9, 0.2);
+    const light = c.createRadialGradient(x, y, 0, x, y, r);
+    light.addColorStop(0, '#fffaf0');
+    light.addColorStop(1, '#ffd48c');
+    c.fillStyle = light;
+    c.fill();
+  };
+
+  const play = async () => {
+    const logo = document.querySelector('.story img');
+    const loaded = Promise.all([document.fonts.ready, logo.decode().catch(() => {})]);
+    await Promise.race([loaded, new Promise((done) => setTimeout(done, 2500))]);
+    try { sessionStorage.opened = '1'; } catch (e) { /* private mode */ }
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const w = innerWidth;
+    const h = innerHeight;
+    // Each door is its own canvas showing half of one picture.
+    const half = Math.ceil(w / 2);
+    const leaves = [...doors.children].map((el, i) => {
+      el.width = half * dpr;
+      el.height = h * dpr;
+      el.style.width = `${half}px`;
+      return { el, g: el.getContext('2d'), left: i ? w - half : 0 };
+    });
+    const wall = document.createElement('canvas');
+    wall.width = w * dpr;
+    wall.height = h * dpr;
+    const c = wall.getContext('2d');
+    c.scale(dpr, dpr);
+    planks(c, w, h, logo);
+
+    // Spread the shots out: each one takes the emptiest of a few random spots. Two lone shots, then a volley.
+    const count = Math.min(60, Math.max(28, Math.round(w * h / 20000)));
+    const size = Math.min(1.25, Math.max(0.8, w / 1100));
+    const shots = [];
+    for (let n = 0; n < count; n += 1) {
+      const spots = Array.from({ length: 4 }, () => ({ x: between(0.03, 0.97) * w, y: between(0.04, 0.96) * h }));
+      const room = (s) => Math.min(...shots.map((o) => Math.hypot(o.x - s.x, o.y - s.y)), 1e4);
+      const spot = spots.reduce((best, s) => (room(s) > room(best) ? s : best));
+      const at = n < 2 ? 300 + n * 270 : 800 + (n - 2) / (count - 2) * 880 + between(-14, 14);
+      shots.push({ ...spot, r: (5 + 7 * Math.random() ** 1.6) * size, at, chips: Array.from({ length: 7 }, () => ({ vx: between(-0.24, 0.24), vy: between(-0.34, 0.06), s: between(1.2, 4), spin: between(-0.02, 0.02) })) });
+    }
+
+    const start = performance.now();
+    const frame = (now) => {
+      if (!root.classList.contains('intro')) return;
+      const t = now - start;
+      let kick = 0;
+      shots.forEach((s) => {
+        if (t < s.at) return;
+        if (!s.done) { hole(c, s); s.done = true; }
+        kick = Math.max(kick, 1 - (t - s.at) / 110);
+      });
+      const jolt = Math.max(0, kick) * 3.5;
+      leaves.forEach(({ g, left }) => {
+        g.setTransform(dpr, 0, 0, dpr, -left * dpr, 0);
+        g.drawImage(wall, Math.sin(t) * jolt - 6, Math.cos(t * 1.3) * jolt - 6, w + 12, h + 12);
+        // The gap between the doors.
+        g.fillStyle = '#050302';
+        g.fillRect(w / 2 - 2, 0, 4, h);
+        // Wood chips knocked loose by each shot.
+        g.fillStyle = '#a97a49';
+        shots.forEach((s) => {
+          const a = t - s.at;
+          if (a < 0 || a > 520) return;
+          g.globalAlpha = 1 - a / 520;
+          s.chips.forEach((d) => {
+            g.save();
+            g.translate(s.x + d.vx * a, s.y + d.vy * a + a * a * 0.0011);
+            g.rotate(d.spin * a);
+            g.fillRect(-d.s, -d.s * 0.3, d.s * 2, d.s * 0.6);
+            g.restore();
+          });
+          g.globalAlpha = 1;
+        });
+      });
+      if (t < OPEN) { requestAnimationFrame(frame); return; }
+      const swings = leaves.map(({ el }, i) => el.animate([
+        { transform: 'rotateY(0deg)', filter: 'brightness(1)' },
+        { transform: `rotateY(${i ? -97 : 97}deg)`, filter: 'brightness(.3)' },
+      ], { duration: 850, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'forwards' }).finished);
+      Promise.all(swings).then(finish, finish);
+    };
+    frame(start);
+    root.classList.add('ready');
+  };
+
+  doors.addEventListener('click', finish);
+  addEventListener('keydown', () => finish(), { once: true });
+  if (root.classList.contains('intro')) play().catch(finish);
+}
+
+// Show whether the shop is open right now, in Loveland time. Update this if the hours change.
+{
+  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+  const get = (type) => parts.find((p) => p.type === type).value;
+  const isOpen = get('weekday') !== 'Mon' && Number(get('hour')) >= 12 && Number(get('hour')) < 20;
+  const label = document.querySelector('#open');
+  label.textContent = isOpen ? 'Open now' : 'Closed now';
+  label.classList.toggle('on', isOpen);
+  label.hidden = false;
+}
+
+// Give the menu a solid background once the shop name scrolls away.
+new IntersectionObserver(([hero]) => {
+  document.querySelector('header').classList.toggle('solid', !hero.isIntersecting);
+}, { rootMargin: '-70px 0px 0px' }).observe(document.querySelector('.hero h1'));
+
+// Show one artist at a time. The cards, the sticky names and links such as #serena all pick an artist.
+{
+  const artists = [...document.querySelectorAll('.artist')];
+  const tabs = document.querySelector('.tabs');
+  const plank = document.querySelector('.plank');
+  const links = [...document.querySelectorAll('.cards a, .tabs a')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Slide the sign plate behind the chosen name.
+  const place = () => {
+    const tab = tabs.querySelector('[aria-current]');
+    plank.style.width = `${tab.offsetWidth}px`;
+    plank.style.transform = `translateX(${tab.offsetLeft}px)`;
+    tabs.scrollTo({ left: tab.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2, behavior: calm.matches ? 'auto' : 'smooth' });
+  };
+  const pick = (id) => {
+    artists.forEach((a) => a.classList.toggle('on', a.id === id));
+    links.forEach((a) => {
+      if (a.hash === `#${id}`) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+    place();
+  };
+
   const go = (hash) => {
     const swap = () => {
       pick(hash.slice(1));
@@ -267,7 +360,7 @@ new IntersectionObserver(([hero]) => {
       start();
       const frames = Array.from({ length: 41 }, (_, i) => ({ clipPath: slashes(i / 40) }));
       document.documentElement.animate(frames, { duration: RIP, fill: 'both', pseudoElement: '::view-transition-new(root)' });
-    }).catch(() => { canvas.hidden = true; });
+    }).catch(() => { document.querySelector('#blood').hidden = true; });
   };
 
   const known = (hash) => artists.some((a) => `#${a.id}` === hash);
