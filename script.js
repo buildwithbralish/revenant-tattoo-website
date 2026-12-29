@@ -342,12 +342,11 @@ const { RIP, slashes, bleed } = (() => {
 }
 
 // Blood wells up along the top of the shop name, runs down the letters and drips off the bottom.
-{
-  const title = document.querySelector('h1');
+document.querySelectorAll('h1 span').forEach((title, line) => {
   const canvas = title.querySelector('canvas');
   const g = canvas.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const rnd = (i) => { const x = Math.sin(i * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x); };
+  const rnd = (i) => { const x = Math.sin((i + line * 577) * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x); };
   const soft = (x) => { const i = Math.floor(x); const f = x - i; return rnd(i) + (rnd(i + 1) - rnd(i)) * f * f * (3 - 2 * f); };
   const SLOW = 2.6; // how thick the blood is: a higher number runs slower
   const FULL = 9000; // when it has settled, before slowing
@@ -374,7 +373,7 @@ const { RIP, slashes, bleed } = (() => {
 
     // Redraw the word off screen to learn the exact shape of each letter.
     const ink = layer();
-    const word = 'REVENANT';
+    const word = title.textContent.toUpperCase();
     ink.font = `${em}px Rye`;
     const box = ink.measureText(word);
     const mark = document.createElement('span'); // sits on the baseline for a moment, to measure it
@@ -553,7 +552,7 @@ const { RIP, slashes, bleed } = (() => {
     let width = innerWidth;
     addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; pour(true); } });
   });
-}
+});
 
 // Light an artist's badges when they come into view.
 {
