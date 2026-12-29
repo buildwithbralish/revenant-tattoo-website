@@ -1,205 +1,120 @@
-// Bear claw opening: a paw swipes across, tears the screen, and the tears open up onto the site.
+// Claw opening: four slashes rip through black, then tear open onto the tattoos.
 {
   const root = document.documentElement;
-  const canvas = document.querySelector('#bear');
+  const canvas = document.querySelector('#claw');
   const g = canvas.getContext('2d');
-  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-  const noise = Array.from({ length: 400 }, (_, i) => Math.abs(Math.sin(i * 127.1 + 3) * 43758.5) % 1);
+  const rand = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
   const clamp = (v) => Math.min(1, Math.max(0, v));
-  let run = 0;
+  const finish = () => root.classList.remove('intro', 'ready');
 
-  const paw = (s) => {
-    g.lineWidth = s * 0.07;
-    g.lineJoin = 'round';
-    g.strokeStyle = '#17120f';
-    // Arm and palm, with a ragged fur edge.
-    const edge = [];
-    for (let i = 0; i <= 26; i += 1) edge.push([s * (0.5 + i * 0.42), -s * (1.95 + Math.min(i, 3) * 0.08 + (i % 2) * 0.17)]);
-    g.beginPath();
-    g.moveTo(s * 0.45, 0);
-    edge.forEach(([x, y]) => g.lineTo(x, y));
-    edge.reverse().forEach(([x, y]) => g.lineTo(x, -y));
-    g.closePath();
-    g.fillStyle = '#6b3d1e';
-    g.fill();
-    g.stroke();
-    // Fur strokes.
-    g.lineWidth = s * 0.05;
-    for (let i = 0; i < 34; i += 1) {
-      const x = s * (2.2 + noise[i] * 7);
-      const y = s * (noise[i + 50] * 3 - 1.5);
-      g.beginPath(); g.moveTo(x, y); g.lineTo(x + s * 0.4, y + s * 0.06); g.stroke();
-    }
-    g.lineWidth = s * 0.07;
-    [-1.5, -0.5, 0.5, 1.5].forEach((k) => {
-      const y = k * s;
-      g.beginPath();
-      g.moveTo(s * 0.5, y - s * 0.24);
-      g.quadraticCurveTo(-s * 0.35, y - s * 0.3, -s * 0.8, y + s * 0.06);
-      g.quadraticCurveTo(-s * 0.2, y + s * 0.04, s * 0.5, y + s * 0.24);
-      g.closePath();
-      g.fillStyle = '#fff3d6';
-      g.fill();
-      g.stroke();
-      g.beginPath();
-      g.ellipse(s * 0.78, y, s * 0.5, s * 0.47, 0, 0, 7);
-      g.fillStyle = '#8a5229';
-      g.fill();
-      g.stroke();
-    });
-  };
+  // y offset, start, end, width, delay. The outer claws are shorter and thinner, like a real swipe.
+  const claws = [
+    { y: -1.62, from: 0.13, to: 0.8, wide: 0.17, late: 70 },
+    { y: -0.56, from: 0.03, to: 0.95, wide: 0.31, late: 0 },
+    { y: 0.52, from: 0.05, to: 0.99, wide: 0.33, late: 25 },
+    { y: 1.55, from: 0.16, to: 0.86, wide: 0.2, late: 95 },
+  ];
 
   const play = async () => {
-    const id = run += 1;
-    root.classList.add('intro');
-    root.classList.remove('ready');
-    const hero = document.querySelector('.hero img');
-    await Promise.race([Promise.all([document.fonts.load('80px Holtwood'), hero.decode().catch(() => {})]), wait(2500)]);
-    if (id !== run) return;
-    try { sessionStorage.bear = '1'; } catch (e) { /* private mode */ }
+    const first = document.querySelector('.panels img');
+    await Promise.race([first.decode().catch(() => {}), new Promise((done) => setTimeout(done, 2500))]);
+    try { sessionStorage.claw = '1'; } catch (e) { /* private mode */ }
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const w = innerWidth;
     const h = innerHeight;
     canvas.width = w * dpr;
     canvas.height = h * dpr;
-    const L = Math.hypot(w, h) * 1.1;
-    const s = Math.min(w, h) * 0.17;
-    const angle = Math.atan2(h, -w);
+    const angle = Math.atan2(h * 1.15, -w * 0.62 - h * 0.12);
+    const L = Math.min(Math.hypot(w, h) * 1.02, h * 1.35);
+    const s = Math.min(L * 0.15, w * 0.24);
     const start = performance.now();
+    const N = 150;
 
-    const tear = (y, tip, grow, seed) => {
-      const from = -L / 2;
-      const steps = 44;
-      const side = (sign) => Array.from({ length: steps + 1 }, (_, i) => {
-        const u = i / steps;
-        const jag = 0.7 + noise[seed + i + (sign > 0 ? 60 : 0)] * 0.6;
-        const slim = s * 0.2 * Math.sin(Math.PI * Math.min(1, u * 0.96 + 0.02)) ** 0.7 * jag;
-        return [from + (tip - from) * u, y + sign * (slim + grow * jag)];
-      });
-      g.beginPath();
-      side(-1).concat(side(1).reverse()).forEach(([px, py]) => g.lineTo(px, py));
-      g.closePath();
-    };
+    const edge = (c, k, p, grow, sign) => Array.from({ length: N + 1 }, (_, i) => {
+      const u = c.from + (c.to - c.from) * p * (i / N);
+      const v = i / N;
+      const taper = Math.min(1, v * 5) ** 0.7 * (1 - v ** 5);
+      const tear = 0.8 + 0.28 * Math.sin(u * 23 + k * 2 + sign) + 0.34 * (rand(k * 997 + Math.round(u * 210) + (sign > 0 ? 400 : 0)) - 0.5);
+      const bow = Math.sin(u * Math.PI) * s * 0.42;
+      return [(u - 0.5) * L * (1 + grow * 0.9), c.y * s - bow + sign * (s * c.wide * 0.5 * taper * tear + grow * L * (0.5 + 0.1 * tear))];
+    });
+    const trace = (points) => { g.beginPath(); points.forEach(([x, y]) => g.lineTo(x, y)); };
 
     const frame = (now) => {
-      if (id !== run) return;
+      if (!root.classList.contains('intro')) return;
       const t = now - start;
-      const swipe = clamp((t - 650) / 620);
-      const tipP = swipe * swipe * 1.75;
-      const open = clamp((t - 1420) / 520) ** 2;
-      const shake = swipe > 0 && open === 0 ? Math.sin(t / 14) * 5 * (1 - clamp((t - 1100) / 300)) : 0;
-      g.setTransform(dpr, 0, 0, dpr, shake * dpr, 0);
+      const open = clamp((t - 1050) / 750);
+      const grow = open ** 3;
+      const jolt = t > 380 && t < 800 ? Math.sin(t / 11) * 5 * (1 - (t - 380) / 420) : 0;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.globalCompositeOperation = 'source-over';
-      g.clearRect(-20, 0, w + 40, h);
-      g.fillStyle = '#120d0b';
-      g.fillRect(-20, 0, w + 40, h);
-      g.fillStyle = '#fff3d6';
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.font = `${Math.min(w * 0.12, 130)}px Holtwood, serif`;
-      g.fillText('Revenant', w / 2, h / 2);
-      g.translate(w / 2, h / 2);
+      g.fillStyle = '#050505';
+      g.fillRect(0, 0, w, h);
+      g.translate(w / 2 + jolt, h / 2 + jolt * 0.6);
       g.rotate(angle);
-      const tip = -L / 2 + L * tipP;
-      if (swipe > 0) {
-        [-1.5, -0.5, 0.5, 1.5].forEach((k, i) => {
-          const end = Math.min(tip, L / 2);
-          g.lineWidth = s * 0.13;
-          g.lineJoin = 'round';
-          g.strokeStyle = '#c9261a';
-          tear(k * s, end, open * L, i * 37);
-          g.stroke();
-          g.globalCompositeOperation = 'destination-out';
-          g.fill();
-          g.globalCompositeOperation = 'source-over';
-        });
-        // Later tears must not leave red over earlier openings.
+      claws.forEach((c, k) => {
+        const p = clamp((t - 380 - c.late) / 240);
+        if (p === 0) return;
+        const a = edge(c, k, 1 - (1 - p) ** 2, grow, -1);
+        const b = edge(c, k, 1 - (1 - p) ** 2, grow, 1);
         g.globalCompositeOperation = 'destination-out';
-        [-1.5, -0.5, 0.5, 1.5].forEach((k, i) => { tear(k * s, Math.min(tip, L / 2), open * L, i * 37); g.fill(); });
-        g.globalCompositeOperation = 'source-over';
-        g.translate(tip + s * 0.8, 0);
-        if (swipe < 1) paw(s);
-      }
-      if (t < 1960) requestAnimationFrame(frame);
-      else stop();
+        trace(a.concat([...b].reverse()));
+        g.fill();
+        // A thin lit lip on one side gives the tear some depth.
+        g.globalCompositeOperation = 'source-atop';
+        trace(b);
+        g.strokeStyle = `rgba(234,223,202,${0.5 * (1 - open)})`;
+        g.lineWidth = 2.5;
+        g.stroke();
+      });
+      if (open < 1) requestAnimationFrame(frame);
+      else finish();
     };
     frame(start);
     root.classList.add('ready');
   };
-  const stop = () => { run += 1; root.classList.remove('intro', 'ready'); };
 
-  canvas.addEventListener('click', stop);
-  addEventListener('keydown', (e) => { if (root.classList.contains('intro') && e.key !== 'Tab') stop(); });
-  document.querySelector('#again').addEventListener('click', play);
-  if (root.classList.contains('intro')) play().catch(stop);
+  canvas.addEventListener('click', finish);
+  addEventListener('keydown', () => finish(), { once: true });
+  if (root.classList.contains('intro')) play().catch(finish);
 }
 
-// Slot machine: an artist, one of their real specialties, and a spot.
-{
-  const deck = [
-    ['Twister', 'Black and grey', 'New school', 'Freehand', 'Something evil'],
-    ['Serena', 'Color', 'Neo-traditional', 'Freehand', 'Custom'],
-    ['Riana', 'Fine line', 'Horror', 'Illustrative', 'Black and grey'],
-    ['Tim', 'New school', 'Traditional', 'Neo-traditional', 'Color illustrative'],
-    ['Dylan', 'Black and grey realism', 'Neo-traditional'],
-    ['Rhydge', 'American traditional', 'Biomech'],
-  ];
-  const spots = ['Forearm', 'Calf', 'Shoulder', 'Thigh', 'Upper arm', 'Shin', 'Back', 'Chest'];
-  const pick = (list) => list[Math.floor(Math.random() * list.length)];
-  const pull = document.querySelector('#pull');
-  const lever = document.querySelector('.lever');
-  const reels = [...document.querySelectorAll('.reels ul')];
-  const result = document.querySelector('.result');
-  const still = matchMedia('(prefers-reduced-motion: reduce)');
-  const all = [deck.map((d) => d[0]), deck.flatMap((d) => d.slice(1)), spots];
-
-  pull.addEventListener('click', () => {
-    const [artist, ...styles] = pick(deck);
-    const win = [artist, pick(styles), pick(spots)];
-    pull.disabled = true;
-    lever.classList.add('down');
-    setTimeout(() => lever.classList.remove('down'), 350);
-    reels.forEach((reel, i) => {
-      const count = 12 + i * 5;
-      const words = [reel.lastElementChild.textContent, ...Array.from({ length: count }, () => pick(all[i])), win[i]];
-      reel.replaceChildren(...words.map((word) => Object.assign(document.createElement('li'), { textContent: word })));
-      reel.style.transition = 'none';
-      reel.style.transform = 'none';
-      reel.getBoundingClientRect();
-      reel.style.transition = `transform ${1.1 + i * 0.45}s cubic-bezier(.15,.7,.2,1.02)`;
-      reel.style.transform = `translateY(-${(words.length - 1) * 120}px)`;
-    });
-    setTimeout(() => {
-      const idea = `${win[1]} by ${artist}. Spot: ${win[2].toLowerCase()}.`;
-      result.textContent = idea;
-      const see = document.querySelector('#see');
-      see.href = `#${artist.toLowerCase()}`;
-      see.textContent = `See ${artist}’s work`;
-      document.querySelector('#send').href = `sms:+19702785771?&body=${encodeURIComponent(`Hi! The slot machine on your site dealt me this tattoo idea: ${idea}`)}`;
-      document.querySelector('.after').hidden = false;
-      pull.disabled = false;
-      pull.textContent = 'Pull again';
-    }, still.matches ? 0 : 2100);
-  });
-}
-
-// Show whether the shop is open right now, in Loveland time.
+// Show whether the shop is open right now, in Loveland time. Update this if the hours change.
 {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Denver', weekday: 'short', hour: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
   const get = (type) => parts.find((p) => p.type === type).value;
   const isOpen = get('weekday') !== 'Mon' && Number(get('hour')) >= 12 && Number(get('hour')) < 20;
-  const neon = document.querySelector('#open');
-  neon.textContent = isOpen ? 'Open' : 'Closed';
-  neon.classList.toggle('off', !isOpen);
-  neon.hidden = false;
+  const label = document.querySelector('#open');
+  label.textContent = isOpen ? 'Open now' : 'Closed now';
+  label.classList.toggle('on', isOpen);
+  label.hidden = false;
 }
 
-// "Show all" buttons.
-document.querySelectorAll('.more').forEach((button) => button.addEventListener('click', () => {
-  const extra = button.parentElement.querySelectorAll('a[hidden]');
-  extra.forEach((a) => { a.hidden = false; });
-  extra[0].focus();
-  button.remove();
+// Give the menu a solid background once the opening photos scroll away.
+new IntersectionObserver(([hero]) => {
+  document.querySelector('header').classList.toggle('solid', !hero.isIntersecting);
+}, { rootMargin: '-70px 0px 0px' }).observe(document.querySelector('.hero h1'));
+
+// A piece of each artist's work follows the cursor over the list of names.
+if (matchMedia('(hover: hover)').matches) {
+  const peek = document.querySelector('.peek');
+  const list = document.querySelector('.index ul');
+  list.addEventListener('pointermove', (e) => {
+    const link = e.target.closest('a');
+    if (!link) return;
+    if (peek.getAttribute('src') !== link.dataset.img) peek.src = link.dataset.img;
+    peek.hidden = false;
+    const y = Math.min(innerHeight - 344, Math.max(10, e.clientY - 167));
+    peek.style.transform = `translate(${Math.min(innerWidth - 270, e.clientX + 28)}px, ${y}px)`;
+  });
+  list.addEventListener('pointerleave', () => { peek.hidden = true; });
+}
+
+// Arrows for each artist's row of work.
+document.querySelectorAll('.nav button').forEach((button) => button.addEventListener('click', () => {
+  const reel = button.closest('.artist').querySelector('.reel');
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  reel.scrollBy({ left: button.dataset.d * reel.clientWidth * 0.75, behavior: smooth ? 'smooth' : 'auto' });
 }));
 
 // Larger view. Without JavaScript the links open the image itself.
@@ -219,11 +134,11 @@ document.querySelectorAll('.more').forEach((button) => button.addEventListener('
     view.replaceChildren(el);
     caption.textContent = label;
   };
-  document.querySelectorAll('.wall').forEach((wall) => wall.addEventListener('click', (e) => {
+  document.querySelectorAll('.reel').forEach((reel) => reel.addEventListener('click', (e) => {
     const link = e.target.closest('a');
     if (!link) return;
     e.preventDefault();
-    set = [...wall.querySelectorAll('a')];
+    set = [...reel.querySelectorAll('a')];
     show(set.indexOf(link));
     dialog.showModal();
   }));

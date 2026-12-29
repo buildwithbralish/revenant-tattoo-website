@@ -3,216 +3,122 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Revenant Tattoo Parlor | Custom tattoos in Loveland, Colorado</title>
+<title>Revenant Tattoo Parlor | Loveland, Colorado</title>
 <meta name="description" content="Custom tattoos in Loveland, Colorado by Twister Asturi and five more artists. See their work, then call or text (970) 278-5771. Open Tuesday to Sunday, 12 to 8.">
-<meta name="theme-color" content="#120d0b">
+<meta name="theme-color" content="#0f0b08">
 <link rel="icon" href="images/favicon.png">
-<link rel="preload" href="fonts/holtwood-one-sc.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/rye.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script>
-// Show the bear claw opening once per visit, unless the visitor prefers less motion.
-try { if (!sessionStorage.bear && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.className = 'intro'; }
+// Show the claw opening once per visit, unless the visitor prefers less motion.
+try { if (!sessionStorage.claw && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.className = 'intro'; }
 catch (e) { document.documentElement.className = 'intro'; }
 </script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TattooParlor", "name": "Revenant Tattoo Parlor", "telephone": "+1-970-278-5771", "foundingDate": "2020", "address": {"@type": "PostalAddress", "streetAddress": "505 N Cleveland Ave", "addressLocality": "Loveland", "addressRegion": "CO", "postalCode": "80537", "addressCountry": "US"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], "opens": "12:00", "closes": "20:00"}], "sameAs": ["https://www.instagram.com/officialrevenanttattoo/", "https://www.facebook.com/officialrevenanttattooparlor/"]}</script>
 </head>
 <body>
-<canvas id="bear" aria-hidden="true"></canvas>
+<canvas id="claw" aria-hidden="true"></canvas>
 <header>
-  <a class="mark" href="#top"><img src="images/logo.webp" width="360" height="360" alt="" ><span>Revenant</span></a>
+  <a class="mark" href="#top">Revenant</a>
   <nav aria-label="Main"><a href="#artists">Artists</a><a href="#reviews">Reviews</a><a href="#visit">Visit</a></nav>
-  <a class="btn" href="tel:+19702785771">Call<span>&nbsp;(970) 278-5771</span></a>
+  <a class="call" href="tel:+19702785771">(970) 278-5771</a>
 </header>
 <main id="top">
   <section class="hero">
-    <img src="images/twister.webp" width="959" height="1200" alt="Twister Asturi, founder of Revenant, with a long grey beard and tattooed arms resting on a cane" fetchpriority="high">
-    <div>
-      <div class="sign"><svg class="bulbs" aria-hidden="true"><rect/><rect/></svg><svg class="burst" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-48 6-14 28-28 14-6 48 0 14 6 28 28 6 14 0 48-6 14-28 28-14 6-48 0-14-6-28-28-6-14Z"/></svg><h1>Revenant <span>Tattoo Parlor</span></h1></div>
-      <p>Twister Asturi tattooed in Las Vegas for 22 years. Now he runs a family shop of six artists in Loveland, Colorado.</p>
-      <div class="actions"><a class="btn" href="tel:+19702785771">Call the shop</a><a class="btn ghost" href="sms:+19702785771">Text the shop</a></div>
-      <p class="open"><b class="neon" id="open" hidden></b> Tuesday to Sunday, 12 to 8</p>
+    <div class="panels" aria-hidden="true">
+      <img src="images/large/dylan-hooded-figure-skull-halo.webp" width="1050" height="1400" alt="" fetchpriority="high">
+      <img src="images/large/dylan-veiled-woman-dagger.webp" width="1050" height="1400" alt="" >
+      <img src="images/large/twister-grim-reaper-shoulder.webp" width="1050" height="1302" alt="" >
     </div>
+    <h1>Revenant</h1>
+    <p class="plate"><span>Tattoo Parlor</span><span>Loveland, Colorado</span><span>Est. 2020</span></p>
+    <div class="under"><div class="actions"><a class="btn" href="tel:+19702785771">Call the shop</a><a class="btn line" href="#artists">See the artists</a></div><p class="open"><b id="open" hidden></b>Tuesday to Sunday, 12 to 8</p></div>
   </section>
 
-  <section class="blue" id="artists">
-    <div class="top"><h2>The artists</h2><nav class="names" aria-label="Artists"><a href="#twister">Twister</a><a href="#serena">Serena</a><a href="#riana">Riana</a><a href="#tim">Tim</a><a href="#dylan">Dylan</a><a href="#rhydge">Rhydge</a></nav><div class="flash" aria-hidden="true">
-      <svg viewBox="-50 -50 100 100"><g><path transform="rotate(0)" d="M0-46 0 0-10.5-14.5Z" fill="#c9261a"/><path transform="rotate(0)" d="M0-46 0 0 10.5-14.5Z" fill="#fff3d6"/><path transform="rotate(72)" d="M0-46 0 0-10.5-14.5Z" fill="#c9261a"/><path transform="rotate(72)" d="M0-46 0 0 10.5-14.5Z" fill="#fff3d6"/><path transform="rotate(144)" d="M0-46 0 0-10.5-14.5Z" fill="#c9261a"/><path transform="rotate(144)" d="M0-46 0 0 10.5-14.5Z" fill="#fff3d6"/><path transform="rotate(216)" d="M0-46 0 0-10.5-14.5Z" fill="#c9261a"/><path transform="rotate(216)" d="M0-46 0 0 10.5-14.5Z" fill="#fff3d6"/><path transform="rotate(288)" d="M0-46 0 0-10.5-14.5Z" fill="#c9261a"/><path transform="rotate(288)" d="M0-46 0 0 10.5-14.5Z" fill="#fff3d6"/></g></svg>
-      <svg viewBox="0 0 100 100"><g transform="rotate(-10 34 60)"><rect x="8" y="38" width="46" height="46" rx="9" fill="#c9261a"/><g class="dot"><circle cx="20" cy="50" r="4.5"/><circle cx="42" cy="50" r="4.5"/><circle cx="31" cy="61" r="4.5"/><circle cx="20" cy="72" r="4.5"/><circle cx="42" cy="72" r="4.5"/></g></g><g transform="rotate(14 70 34)"><rect x="48" y="10" width="44" height="44" rx="9" fill="#fff3d6"/><g class="pip"><circle cx="60" cy="22" r="4.5"/><circle cx="80" cy="42" r="4.5"/></g></g></svg>
-      <svg viewBox="0 0 100 100"><path d="M44 42h12l-2 40-4 14-4-14Z" fill="#fff3d6"/><path d="M50 44v44"/><path d="M26 32q24-8 48 0v9q-24-6-48 0Z" fill="#f4b52e"/><path d="M44 10h12l-2 20h-8Z" fill="#1c6b49"/><circle cx="50" cy="8" r="6" fill="#c9261a"/><path d="M18 58q32-14 64 0l-4 15q-28-12-56 0Z" fill="#c9261a"/></svg>
-      <svg viewBox="0 0 100 100"><path d="M20 90 14 66C4 24 24 6 50 6s46 18 36 60l-6 24-18-4 6-24c6-26-4-36-18-36s-24 10-18 36l6 24Z" fill="#f4b52e"/><g class="pip"><circle cx="24" cy="66" r="3"/><circle cx="21" cy="44" r="3"/><circle cx="31" cy="24" r="3"/><circle cx="50" cy="16" r="3"/><circle cx="69" cy="24" r="3"/><circle cx="79" cy="44" r="3"/><circle cx="76" cy="66" r="3"/></g></svg>
-      <svg viewBox="0 0 100 100"><g transform="rotate(9 50 50)"><rect x="20" y="8" width="60" height="84" rx="8" fill="#fff3d6"/><path d="M50 28c14 16 22 20 22 32 0 11-13 14-19 5l4 13H43l4-13c-6 9-19 6-19-5 0-12 8-16 22-32Z" fill="#17120f"/></g></svg>
-    </div></div>
-    <article class="artist" id="twister">
-      <div class="who">
-        <h3><span>Twister Asturi</span></h3>
-        <p class="role">Founder, tattooing since 1989</p>
-        <p>“I love working freehand, doing black and gray, and creating anything evil or new school. Whatever you have in mind, I’ve got you.”</p><p>Twister built his career in Las Vegas. After 22 years there, he and his family moved to Loveland and opened Revenant.</p>
-        <p class="does"><b>Does:</b> Freehand, black and grey, new school, and anything evil</p>
-        <a href="https://www.instagram.com/tattoosbytwister/">@tattoosbytwister on Instagram</a>
-      </div>
-      <div class="wall">
-        <a href="images/large/twister-trumpeting-angel.webp"><img src="images/work/twister-trumpeting-angel.webp" width="520" height="771" alt="Trumpeting angel, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-goat-spiderweb-chest-piece.webp"><img src="images/work/twister-goat-spiderweb-chest-piece.webp" width="520" height="693" alt="Goat &amp; spiderweb chest piece, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-japanese-leg-sleeve.webp" data-video="video/japanese-leg.mp4"><img src="images/work/twister-japanese-leg-sleeve.webp" width="520" height="924" alt="Japanese leg sleeve, tattoo by Twister" loading="lazy"><span>Play video</span></a>
-        <a href="images/large/twister-skull-sleeve.webp"><img src="images/work/twister-skull-sleeve.webp" width="520" height="693" alt="Skull sleeve, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-snake-skull-shoulder.webp"><img src="images/work/twister-snake-skull-shoulder.webp" width="520" height="693" alt="Snake &amp; skull shoulder, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-vampire-bat-portrait.webp"><img src="images/work/twister-vampire-bat-portrait.webp" width="520" height="693" alt="Vampire bat portrait, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-mandala-dotwork-sleeve.webp" data-video="video/mandala.mp4"><img src="images/work/twister-mandala-dotwork-sleeve.webp" width="520" height="924" alt="Mandala &amp; dotwork sleeve, tattoo by Twister" loading="lazy"><span>Play video</span></a>
-        <a href="images/large/twister-freehand-peony-layout.webp"><img src="images/work/twister-freehand-peony-layout.webp" width="520" height="693" alt="Freehand peony layout, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-freehand-peony-hip-piece.webp" hidden><img src="images/work/twister-freehand-peony-hip-piece.webp" width="520" height="693" alt="Freehand peony hip piece, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-screaming-skull-in-shades.webp" hidden><img src="images/work/twister-screaming-skull-in-shades.webp" width="520" height="693" alt="Screaming skull in shades, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-biomechanical-sleeve.webp" data-video="video/biomech.mp4" hidden><img src="images/work/twister-biomechanical-sleeve.webp" width="520" height="924" alt="Biomechanical sleeve, tattoo by Twister" loading="lazy"><span>Play video</span></a>
-        <a href="images/large/twister-locomotive-sleeve.webp" hidden><img src="images/work/twister-locomotive-sleeve.webp" width="520" height="693" alt="Locomotive sleeve, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-shark-pin-up.webp" hidden><img src="images/work/twister-shark-pin-up.webp" width="520" height="693" alt="Shark &amp; pin-up, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-roulette-top-hat-sleeve.webp" hidden><img src="images/work/twister-roulette-top-hat-sleeve.webp" width="520" height="693" alt="Roulette &amp; top hat sleeve, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-deep-sea-leg-sleeve.webp" data-video="video/deepsea.mp4" hidden><img src="images/work/twister-deep-sea-leg-sleeve.webp" width="520" height="924" alt="Deep-sea leg sleeve, tattoo by Twister" loading="lazy"><span>Play video</span></a>
-        <a href="images/large/twister-sugar-skull-bloom.webp" hidden><img src="images/work/twister-sugar-skull-bloom.webp" width="520" height="693" alt="Sugar skull &amp; bloom, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-traditional-eagle.webp" hidden><img src="images/work/twister-traditional-eagle.webp" width="520" height="578" alt="Traditional eagle, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-peony-hip-piece-finished-linework.webp" hidden><img src="images/work/twister-peony-hip-piece-finished-linework.webp" width="520" height="693" alt="Peony hip piece, finished linework, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-grim-reaper-freehand-layout.webp" hidden><img src="images/work/twister-grim-reaper-freehand-layout.webp" width="520" height="652" alt="Grim reaper, freehand layout, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-grim-reaper-shoulder.webp" hidden><img src="images/work/twister-grim-reaper-shoulder.webp" width="520" height="645" alt="Grim reaper shoulder, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-bigfoot-walk-in.webp" hidden><img src="images/work/twister-bigfoot-walk-in.webp" width="520" height="617" alt="Bigfoot walk-in, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-biomech-scalp-c-2009.webp" hidden><img src="images/work/twister-biomech-scalp-c-2009.webp" width="520" height="520" alt="Biomech scalp, c. 2009, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-armored-hand-knuckle-skulls.webp" hidden><img src="images/work/twister-armored-hand-knuckle-skulls.webp" width="520" height="693" alt="Armored hand &amp; knuckle skulls, tattoo by Twister" loading="lazy"></a>
-        <a href="images/large/twister-east-bay-pin-up.webp" hidden><img src="images/work/twister-east-bay-pin-up.webp" width="520" height="520" alt="East Bay pin-up, tattoo by Twister" loading="lazy"></a>
-      <button class="more" type="button">Show all 24 of Twister’s pieces</button>
-      </div>
-    </article>
-    <article class="artist" id="serena">
-      <div class="who">
-        <h3><span>Serena Marie</span></h3>
-        <p class="role">“Squishy,” tattooing since 2019</p>
-        <img src="images/serena.webp" width="895" height="1085" alt="Serena tattooing a client at the shop" loading="lazy">
-        <p>Mentored by Twister, Serena has worked alongside him ever since. She especially enjoys drawing custom pieces and freehanding designs to give every client something unique and personal.</p>
-        <p class="does"><b>Does:</b> Color, freehand, neo-traditional and custom</p>
-        <a href="https://www.instagram.com/squishycrabb/">@squishycrabb on Instagram</a>
-      </div>
-      <div class="wall three">
-        <a href="images/large/serena-peacock.webp"><img src="images/work/serena-peacock.webp" width="520" height="693" alt="Peacock, tattoo by Serena" loading="lazy"></a>
-        <a href="images/large/serena-goose-with-bow-carnations.webp"><img src="images/work/serena-goose-with-bow-carnations.webp" width="520" height="693" alt="Goose with bow &amp; carnations, tattoo by Serena" loading="lazy"></a>
-        <a href="images/large/serena-halloween-boogeyman-jack-o-lanterns.webp"><img src="images/work/serena-halloween-boogeyman-jack-o-lanterns.webp" width="520" height="693" alt="Halloween boogeyman &amp; jack-o’-lanterns, tattoo by Serena" loading="lazy"></a>
-        <a href="images/large/serena-pyramid-head.webp"><img src="images/work/serena-pyramid-head.webp" width="520" height="693" alt="Pyramid Head, tattoo by Serena" loading="lazy"></a>
-        <a href="images/large/serena-black-grey-sleeve.webp"><img src="images/work/serena-black-grey-sleeve.webp" width="520" height="693" alt="Black &amp; grey sleeve, tattoo by Serena" loading="lazy"></a>
-        <a href="images/large/serena-black-grey-sleeve-other-side.webp"><img src="images/work/serena-black-grey-sleeve-other-side.webp" width="520" height="693" alt="Black &amp; grey sleeve, other side, tattoo by Serena" loading="lazy"></a>
-      </div>
-    </article>
-    <article class="artist" id="riana">
-      <div class="who">
-        <h3><span>Riana Hopfinger</span></h3>
-        <p class="role">Apprenticed with Twister, artist since 2025</p>
-        <p>“I love dark and creepy black and grey styles, or cute, illustrative and colorful! … I always prioritize asking questions, for even the smallest details.”</p>
-        <p class="does"><b>Does:</b> Illustrative, horror, fine line, black and grey</p>
-        <a href="https://www.instagram.com/ri_inked/">@ri_inked on Instagram</a>
-      </div>
-      <div class="wall">
-        <a href="images/large/riana-crescent-moon-lettering.webp"><img src="images/work/riana-crescent-moon-lettering.webp" width="520" height="693" alt="Crescent moon &amp; lettering, tattoo by Riana" loading="lazy"></a>
-        <a href="images/large/riana-weeping-sun.webp"><img src="images/work/riana-weeping-sun.webp" width="520" height="693" alt="Weeping sun, tattoo by Riana" loading="lazy"></a>
-        <a href="images/large/riana-goat-skull-with-a-glossy-eye.webp"><img src="images/work/riana-goat-skull-with-a-glossy-eye.webp" width="520" height="693" alt="Goat skull with a glossy eye, tattoo by Riana" loading="lazy"></a>
-        <a href="images/large/riana-chained-strawberry-charm.webp"><img src="images/work/riana-chained-strawberry-charm.webp" width="520" height="693" alt="Chained strawberry charm, tattoo by Riana" loading="lazy"></a>
-        <a href="images/large/riana-crying-lion-with-a-red-bow.webp"><img src="images/work/riana-crying-lion-with-a-red-bow.webp" width="520" height="693" alt="Crying lion with a red bow, tattoo by Riana" loading="lazy"></a>
-        <a href="images/large/riana-tree-frog-sunflowers.webp"><img src="images/work/riana-tree-frog-sunflowers.webp" width="520" height="693" alt="Tree frog &amp; sunflowers, tattoo by Riana" loading="lazy"></a>
-        <a href="images/large/riana-lily-dotwork.webp"><img src="images/work/riana-lily-dotwork.webp" width="520" height="693" alt="Lily &amp; dotwork, tattoo by Riana" loading="lazy"></a>
-        <a href="images/large/riana-moose-head.webp"><img src="images/work/riana-moose-head.webp" width="520" height="693" alt="Moose head, tattoo by Riana" loading="lazy"></a>
-        <a href="images/large/riana-three-dwarves-blooms.webp" hidden><img src="images/work/riana-three-dwarves-blooms.webp" width="520" height="693" alt="Three dwarves &amp; blooms, tattoo by Riana" loading="lazy"></a>
-      <button class="more" type="button">Show all 9 of Riana’s pieces</button>
-      </div>
-    </article>
-    <article class="artist" id="tim">
-      <div class="who">
-        <h3><span>Tim Bakel-Morgan</span></h3>
-        <p class="role">Playful and slightly creepy</p>
-        <p>“I’m drawn to designs that are playful, slightly creepy, and packed with personality, tattoos that tell a story and don’t take themselves too seriously.”</p>
-        <p class="does"><b>Does:</b> Colorful illustrative, new school, traditional, neo-traditional</p>
-        <a href="https://www.instagram.com/klaatutattoo/">@klaatutattoo on Instagram</a>
-      </div>
-      <div class="wall">
-        <a href="images/large/tim-mermaid-in-the-bubbles.webp"><img src="images/work/tim-mermaid-in-the-bubbles.webp" width="520" height="693" alt="Mermaid in the bubbles, tattoo by Tim" loading="lazy"></a>
-        <a href="images/large/tim-multi-eyed-monster.webp"><img src="images/work/tim-multi-eyed-monster.webp" width="520" height="693" alt="Multi-eyed monster, tattoo by Tim" loading="lazy"></a>
-        <a href="images/large/tim-rose-celtic-knotwork.webp"><img src="images/work/tim-rose-celtic-knotwork.webp" width="520" height="693" alt="Rose &amp; Celtic knotwork, tattoo by Tim" loading="lazy"></a>
-        <a href="images/large/tim-spartan-helmet.webp"><img src="images/work/tim-spartan-helmet.webp" width="520" height="693" alt="Spartan helmet, tattoo by Tim" loading="lazy"></a>
-        <a href="images/large/tim-eye-teeth-tongue.webp"><img src="images/work/tim-eye-teeth-tongue.webp" width="520" height="693" alt="Eye, teeth &amp; tongue, tattoo by Tim" loading="lazy"></a>
-        <a href="images/large/tim-rooster-raccoon-with-a-rifle.webp"><img src="images/work/tim-rooster-raccoon-with-a-rifle.webp" width="520" height="693" alt="Rooster-raccoon with a rifle, tattoo by Tim" loading="lazy"></a>
-        <a href="images/large/tim-raven-vegvisir.webp"><img src="images/work/tim-raven-vegvisir.webp" width="520" height="693" alt="Raven &amp; Vegvisir, tattoo by Tim" loading="lazy"></a>
-        <a href="images/large/tim-devil-stitched-up-friend.webp"><img src="images/work/tim-devil-stitched-up-friend.webp" width="520" height="693" alt="Devil &amp; stitched-up friend, tattoo by Tim" loading="lazy"></a>
-        <a href="images/large/tim-octopus-with-tattoo-machines.webp" hidden><img src="images/work/tim-octopus-with-tattoo-machines.webp" width="520" height="693" alt="Octopus with tattoo machines, tattoo by Tim" loading="lazy"></a>
-      <button class="more" type="button">Show all 9 of Tim’s pieces</button>
-      </div>
-    </article>
-    <article class="artist" id="dylan">
-      <div class="who">
-        <h3><span>Dylan</span></h3>
-        <p class="role">Tattooing since 2024</p>
-        <img src="images/dylan.webp" width="895" height="1085" alt="Dylan tattooing a client who is grinning at the camera" loading="lazy">
-        <p>Dylan completed a traditional two-year apprenticeship under Twister and Serena, and is confident in any style that comes along.</p>
-        <p class="does"><b>Does:</b> Black and grey realism, neo-traditional</p>
-        <a href="https://www.instagram.com/goode_ink/">@goode_ink on Instagram</a>
-      </div>
-      <div class="wall">
-        <a href="images/large/dylan-spiked-helm-candles.webp"><img src="images/work/dylan-spiked-helm-candles.webp" width="520" height="693" alt="Spiked helm &amp; candles, tattoo by Dylan" loading="lazy"></a>
-        <a href="images/large/dylan-hooded-figure-skull-halo.webp"><img src="images/work/dylan-hooded-figure-skull-halo.webp" width="520" height="693" alt="Hooded figure &amp; skull halo, tattoo by Dylan" loading="lazy"></a>
-        <a href="images/large/dylan-veiled-woman-dagger.webp"><img src="images/work/dylan-veiled-woman-dagger.webp" width="520" height="693" alt="Veiled woman &amp; dagger, tattoo by Dylan" loading="lazy"></a>
-        <a href="images/large/dylan-pharaoh-sunburst.webp"><img src="images/work/dylan-pharaoh-sunburst.webp" width="520" height="693" alt="Pharaoh &amp; sunburst, tattoo by Dylan" loading="lazy"></a>
-      </div>
-    </article>
-    <article class="artist" id="rhydge">
-      <div class="who">
-        <h3><span>Rhydge Asturi</span></h3>
-        <p class="role">Tattooing since 2026</p>
-        <img src="images/rhydge.webp" width="937" height="1259" alt="Rhydge concentrating on a tattoo" loading="lazy">
-        <p>“I want to be versatile in many styles, but this is just the beginning. … When I’m not tattooing, you can find me hanging out with my reptiles or building my car.”</p>
-        <p class="does"><b>Does:</b> American traditional and biomechanical</p>
-        <a href="https://www.instagram.com/orhydginal_ink/">@orhydginal_ink on Instagram</a>
-      </div>
-      <div class="wall">
-        <a href="images/large/rhydge-red-eyed-skull-with-a-gold-tooth.webp"><img src="images/work/rhydge-red-eyed-skull-with-a-gold-tooth.webp" width="520" height="693" alt="Red-eyed skull with a gold tooth, tattoo by Rhydge" loading="lazy"></a>
-        <a href="images/large/rhydge-shark-mouth-bomb.webp"><img src="images/work/rhydge-shark-mouth-bomb.webp" width="520" height="693" alt="Shark-mouth bomb, tattoo by Rhydge" loading="lazy"></a>
-        <a href="images/large/rhydge-shark-faced-bomb.webp"><img src="images/work/rhydge-shark-faced-bomb.webp" width="520" height="693" alt="Shark-faced bomb, tattoo by Rhydge" loading="lazy"></a>
-        <a href="images/large/rhydge-three-sharks.webp"><img src="images/work/rhydge-three-sharks.webp" width="520" height="693" alt="Three sharks, tattoo by Rhydge" loading="lazy"></a>
-        <a href="images/large/rhydge-spider.webp"><img src="images/work/rhydge-spider.webp" width="520" height="693" alt="Spider, tattoo by Rhydge" loading="lazy"></a>
-        <a href="images/large/rhydge-hello-kitty.webp"><img src="images/work/rhydge-hello-kitty.webp" width="520" height="693" alt="Hello Kitty, tattoo by Rhydge" loading="lazy"></a>
-        <a href="images/large/rhydge-dagger-skull-crossbones.webp"><img src="images/work/rhydge-dagger-skull-crossbones.webp" width="520" height="693" alt="Dagger, skull &amp; crossbones, tattoo by Rhydge" loading="lazy"></a>
-        <a href="images/large/rhydge-dagger-bones-other-side.webp"><img src="images/work/rhydge-dagger-bones-other-side.webp" width="520" height="693" alt="Dagger &amp; bones, other side, tattoo by Rhydge" loading="lazy"></a>
-      </div>
-    </article>
+  <section class="index" id="artists">
+    <p class="lead">Six artists under one roof on Cleveland Avenue, led by Twister Asturi, who has been tattooing since 1989.</p>
+    <ul>
+      <li><a href="#twister" data-img="images/work/twister-grim-reaper-shoulder.webp"><b>Twister Asturi</b><span>Black and grey, freehand, new school, anything evil</span></a></li>
+      <li><a href="#serena" data-img="images/work/serena-peacock.webp"><b>Serena Marie</b><span>Color, freehand, neo-traditional, custom</span></a></li>
+      <li><a href="#riana" data-img="images/work/riana-weeping-sun.webp"><b>Riana Hopfinger</b><span>Illustrative, horror, fine line, black and grey</span></a></li>
+      <li><a href="#tim" data-img="images/work/tim-raven-vegvisir.webp"><b>Tim Bakel-Morgan</b><span>Colorful illustrative, new school, traditional, neo-traditional</span></a></li>
+      <li><a href="#dylan" data-img="images/work/dylan-hooded-figure-skull-halo.webp"><b>Dylan</b><span>Black and grey realism, neo-traditional</span></a></li>
+      <li><a href="#rhydge" data-img="images/work/rhydge-red-eyed-skull-with-a-gold-tooth.webp"><b>Rhydge Asturi</b><span>American traditional, biomechanical</span></a></li>
+    </ul>
+    <img class="peek" alt="" hidden>
   </section>
 
-  <section class="gold" id="slot">
-    <div>
-      <h2>Feeling lucky?</h2>
-      <p>Pull the lever and we’ll deal you an artist, something they’re great at, and a spot to put it.</p>
-      <p class="result" role="status"></p>
-      <div class="actions after" hidden><a class="btn" id="see" href="#artists">See the work</a><a class="btn ghost" id="send" href="sms:+19702785771">Text this idea</a></div>
+  <article class="artist" id="twister">
+    <div class="who">
+      <div><h2>Twister Asturi</h2><p>Founder. Tattooing since 1989.</p></div>
+      <div><p class="bio">“I love working freehand, doing black and gray, and creating anything evil or new school. Whatever you have in mind, I’ve got you.”</p><p>He built his career in Las Vegas. After 22 years there, he and his family moved to Loveland and opened Revenant.</p><p><a href="https://www.instagram.com/tattoosbytwister/">@tattoosbytwister</a></p></div>
     </div>
-    <div class="machine"><svg class="bulbs" aria-hidden="true"><rect/><rect/></svg>
-      <div class="reels" aria-hidden="true"><div><ul><li>Artist</li></ul></div><div><ul><li>Style</li></ul></div><div><ul><li>Spot</li></ul></div></div>
-      <button type="button" id="pull">Pull the lever</button>
-      <i class="lever" aria-hidden="true"></i>
+    <div class="reel" tabindex="0" role="group" aria-label="Twister’s work"><figure><img src="images/twister.webp" width="959" height="1200" alt="Twister Asturi in a bandana, with a long grey beard and tattooed arms resting on a cane" loading="lazy"></figure><a href="images/large/twister-grim-reaper-shoulder.webp"><img src="images/work/twister-grim-reaper-shoulder.webp" width="520" height="645" alt="Grim reaper shoulder, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-goat-spiderweb-chest-piece.webp"><img src="images/work/twister-goat-spiderweb-chest-piece.webp" width="520" height="693" alt="Goat &amp; spiderweb chest piece, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-trumpeting-angel.webp"><img src="images/work/twister-trumpeting-angel.webp" width="520" height="771" alt="Trumpeting angel, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-snake-skull-shoulder.webp"><img src="images/work/twister-snake-skull-shoulder.webp" width="520" height="693" alt="Snake &amp; skull shoulder, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-japanese-leg-sleeve.webp" data-video="video/japanese-leg.mp4"><img src="images/work/twister-japanese-leg-sleeve.webp" width="520" height="924" alt="Japanese leg sleeve, tattoo by Twister" loading="lazy"><span>Play video</span></a><a href="images/large/twister-skull-sleeve.webp"><img src="images/work/twister-skull-sleeve.webp" width="520" height="693" alt="Skull sleeve, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-vampire-bat-portrait.webp"><img src="images/work/twister-vampire-bat-portrait.webp" width="520" height="693" alt="Vampire bat portrait, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-mandala-dotwork-sleeve.webp" data-video="video/mandala.mp4"><img src="images/work/twister-mandala-dotwork-sleeve.webp" width="520" height="924" alt="Mandala &amp; dotwork sleeve, tattoo by Twister" loading="lazy"><span>Play video</span></a><a href="images/large/twister-freehand-peony-layout.webp"><img src="images/work/twister-freehand-peony-layout.webp" width="520" height="693" alt="Freehand peony layout, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-freehand-peony-hip-piece.webp"><img src="images/work/twister-freehand-peony-hip-piece.webp" width="520" height="693" alt="Freehand peony hip piece, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-screaming-skull-in-shades.webp"><img src="images/work/twister-screaming-skull-in-shades.webp" width="520" height="693" alt="Screaming skull in shades, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-biomechanical-sleeve.webp" data-video="video/biomech.mp4"><img src="images/work/twister-biomechanical-sleeve.webp" width="520" height="924" alt="Biomechanical sleeve, tattoo by Twister" loading="lazy"><span>Play video</span></a><a href="images/large/twister-locomotive-sleeve.webp"><img src="images/work/twister-locomotive-sleeve.webp" width="520" height="693" alt="Locomotive sleeve, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-shark-pin-up.webp"><img src="images/work/twister-shark-pin-up.webp" width="520" height="693" alt="Shark &amp; pin-up, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-roulette-top-hat-sleeve.webp"><img src="images/work/twister-roulette-top-hat-sleeve.webp" width="520" height="693" alt="Roulette &amp; top hat sleeve, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-deep-sea-leg-sleeve.webp" data-video="video/deepsea.mp4"><img src="images/work/twister-deep-sea-leg-sleeve.webp" width="520" height="924" alt="Deep-sea leg sleeve, tattoo by Twister" loading="lazy"><span>Play video</span></a><a href="images/large/twister-sugar-skull-bloom.webp"><img src="images/work/twister-sugar-skull-bloom.webp" width="520" height="693" alt="Sugar skull &amp; bloom, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-traditional-eagle.webp"><img src="images/work/twister-traditional-eagle.webp" width="520" height="578" alt="Traditional eagle, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-peony-hip-piece-finished-linework.webp"><img src="images/work/twister-peony-hip-piece-finished-linework.webp" width="520" height="693" alt="Peony hip piece, finished linework, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-grim-reaper-freehand-layout.webp"><img src="images/work/twister-grim-reaper-freehand-layout.webp" width="520" height="652" alt="Grim reaper, freehand layout, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-bigfoot-walk-in.webp"><img src="images/work/twister-bigfoot-walk-in.webp" width="520" height="617" alt="Bigfoot walk-in, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-biomech-scalp-c-2009.webp"><img src="images/work/twister-biomech-scalp-c-2009.webp" width="520" height="520" alt="Biomech scalp, c. 2009, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-armored-hand-knuckle-skulls.webp"><img src="images/work/twister-armored-hand-knuckle-skulls.webp" width="520" height="693" alt="Armored hand &amp; knuckle skulls, tattoo by Twister" loading="lazy"></a><a href="images/large/twister-east-bay-pin-up.webp"><img src="images/work/twister-east-bay-pin-up.webp" width="520" height="520" alt="East Bay pin-up, tattoo by Twister" loading="lazy"></a></div>
+    <div class="nav"><button type="button" data-d="-1" aria-label="Previous work by Twister">←</button><button type="button" data-d="1" aria-label="More work by Twister">→</button></div>
+  </article>
+  <article class="artist" id="serena">
+    <div class="who">
+      <div><h2>Serena Marie</h2><p>“Squishy.” Tattooing since 2019.</p></div>
+      <div><p class="bio">Mentored by Twister, Serena has worked alongside him ever since. She especially enjoys drawing custom pieces and freehanding designs to give every client something unique and personal.</p><p><a href="https://www.instagram.com/squishycrabb/">@squishycrabb</a></p></div>
     </div>
-  </section>
+    <div class="reel" tabindex="0" role="group" aria-label="Serena’s work"><figure><img src="images/serena.webp" width="895" height="1085" alt="Serena tattooing a client at the shop" loading="lazy"></figure><a href="images/large/serena-peacock.webp"><img src="images/work/serena-peacock.webp" width="520" height="693" alt="Peacock, tattoo by Serena" loading="lazy"></a><a href="images/large/serena-goose-with-bow-carnations.webp"><img src="images/work/serena-goose-with-bow-carnations.webp" width="520" height="693" alt="Goose with bow &amp; carnations, tattoo by Serena" loading="lazy"></a><a href="images/large/serena-halloween-boogeyman-jack-o-lanterns.webp"><img src="images/work/serena-halloween-boogeyman-jack-o-lanterns.webp" width="520" height="693" alt="Halloween boogeyman &amp; jack-o’-lanterns, tattoo by Serena" loading="lazy"></a><a href="images/large/serena-pyramid-head.webp"><img src="images/work/serena-pyramid-head.webp" width="520" height="693" alt="Pyramid Head, tattoo by Serena" loading="lazy"></a><a href="images/large/serena-black-grey-sleeve.webp"><img src="images/work/serena-black-grey-sleeve.webp" width="520" height="693" alt="Black &amp; grey sleeve, tattoo by Serena" loading="lazy"></a><a href="images/large/serena-black-grey-sleeve-other-side.webp"><img src="images/work/serena-black-grey-sleeve-other-side.webp" width="520" height="693" alt="Black &amp; grey sleeve, other side, tattoo by Serena" loading="lazy"></a></div>
+    <div class="nav"><button type="button" data-d="-1" aria-label="Previous work by Serena">←</button><button type="button" data-d="1" aria-label="More work by Serena">→</button></div>
+  </article>
+  <article class="artist" id="riana">
+    <div class="who">
+      <div><h2>Riana Hopfinger</h2><p>Apprenticed with Twister. Artist since 2025.</p></div>
+      <div><p class="bio">“I love dark and creepy black and grey styles, or cute, illustrative and colorful! … I always prioritize asking questions, for even the smallest details.”</p><p><a href="https://www.instagram.com/ri_inked/">@ri_inked</a></p></div>
+    </div>
+    <div class="reel" tabindex="0" role="group" aria-label="Riana’s work"><a href="images/large/riana-weeping-sun.webp"><img src="images/work/riana-weeping-sun.webp" width="520" height="693" alt="Weeping sun, tattoo by Riana" loading="lazy"></a><a href="images/large/riana-tree-frog-sunflowers.webp"><img src="images/work/riana-tree-frog-sunflowers.webp" width="520" height="693" alt="Tree frog &amp; sunflowers, tattoo by Riana" loading="lazy"></a><a href="images/large/riana-lily-dotwork.webp"><img src="images/work/riana-lily-dotwork.webp" width="520" height="693" alt="Lily &amp; dotwork, tattoo by Riana" loading="lazy"></a><a href="images/large/riana-crescent-moon-lettering.webp"><img src="images/work/riana-crescent-moon-lettering.webp" width="520" height="693" alt="Crescent moon &amp; lettering, tattoo by Riana" loading="lazy"></a><a href="images/large/riana-goat-skull-with-a-glossy-eye.webp"><img src="images/work/riana-goat-skull-with-a-glossy-eye.webp" width="520" height="693" alt="Goat skull with a glossy eye, tattoo by Riana" loading="lazy"></a><a href="images/large/riana-chained-strawberry-charm.webp"><img src="images/work/riana-chained-strawberry-charm.webp" width="520" height="693" alt="Chained strawberry charm, tattoo by Riana" loading="lazy"></a><a href="images/large/riana-crying-lion-with-a-red-bow.webp"><img src="images/work/riana-crying-lion-with-a-red-bow.webp" width="520" height="693" alt="Crying lion with a red bow, tattoo by Riana" loading="lazy"></a><a href="images/large/riana-moose-head.webp"><img src="images/work/riana-moose-head.webp" width="520" height="693" alt="Moose head, tattoo by Riana" loading="lazy"></a><a href="images/large/riana-three-dwarves-blooms.webp"><img src="images/work/riana-three-dwarves-blooms.webp" width="520" height="693" alt="Three dwarves &amp; blooms, tattoo by Riana" loading="lazy"></a></div>
+    <div class="nav"><button type="button" data-d="-1" aria-label="Previous work by Riana">←</button><button type="button" data-d="1" aria-label="More work by Riana">→</button></div>
+  </article>
+  <article class="artist" id="tim">
+    <div class="who">
+      <div><h2>Tim Bakel-Morgan</h2><p>Playful and slightly creepy.</p></div>
+      <div><p class="bio">“I’m drawn to designs that are playful, slightly creepy, and packed with personality, tattoos that tell a story and don’t take themselves too seriously.”</p><p><a href="https://www.instagram.com/klaatutattoo/">@klaatutattoo</a></p></div>
+    </div>
+    <div class="reel" tabindex="0" role="group" aria-label="Tim’s work"><a href="images/large/tim-raven-vegvisir.webp"><img src="images/work/tim-raven-vegvisir.webp" width="520" height="693" alt="Raven &amp; Vegvisir, tattoo by Tim" loading="lazy"></a><a href="images/large/tim-eye-teeth-tongue.webp"><img src="images/work/tim-eye-teeth-tongue.webp" width="520" height="693" alt="Eye, teeth &amp; tongue, tattoo by Tim" loading="lazy"></a><a href="images/large/tim-spartan-helmet.webp"><img src="images/work/tim-spartan-helmet.webp" width="520" height="693" alt="Spartan helmet, tattoo by Tim" loading="lazy"></a><a href="images/large/tim-mermaid-in-the-bubbles.webp"><img src="images/work/tim-mermaid-in-the-bubbles.webp" width="520" height="693" alt="Mermaid in the bubbles, tattoo by Tim" loading="lazy"></a><a href="images/large/tim-multi-eyed-monster.webp"><img src="images/work/tim-multi-eyed-monster.webp" width="520" height="693" alt="Multi-eyed monster, tattoo by Tim" loading="lazy"></a><a href="images/large/tim-rose-celtic-knotwork.webp"><img src="images/work/tim-rose-celtic-knotwork.webp" width="520" height="693" alt="Rose &amp; Celtic knotwork, tattoo by Tim" loading="lazy"></a><a href="images/large/tim-rooster-raccoon-with-a-rifle.webp"><img src="images/work/tim-rooster-raccoon-with-a-rifle.webp" width="520" height="693" alt="Rooster-raccoon with a rifle, tattoo by Tim" loading="lazy"></a><a href="images/large/tim-devil-stitched-up-friend.webp"><img src="images/work/tim-devil-stitched-up-friend.webp" width="520" height="693" alt="Devil &amp; stitched-up friend, tattoo by Tim" loading="lazy"></a><a href="images/large/tim-octopus-with-tattoo-machines.webp"><img src="images/work/tim-octopus-with-tattoo-machines.webp" width="520" height="693" alt="Octopus with tattoo machines, tattoo by Tim" loading="lazy"></a></div>
+    <div class="nav"><button type="button" data-d="-1" aria-label="Previous work by Tim">←</button><button type="button" data-d="1" aria-label="More work by Tim">→</button></div>
+  </article>
+  <article class="artist" id="dylan">
+    <div class="who">
+      <div><h2>Dylan</h2><p>Tattooing since 2024.</p></div>
+      <div><p class="bio">Dylan completed a traditional two-year apprenticeship under Twister and Serena, and is confident in any style that comes along.</p><p><a href="https://www.instagram.com/goode_ink/">@goode_ink</a></p></div>
+    </div>
+    <div class="reel" tabindex="0" role="group" aria-label="Dylan’s work"><figure><img src="images/dylan.webp" width="895" height="1085" alt="Dylan tattooing a client who is grinning at the camera" loading="lazy"></figure><a href="images/large/dylan-hooded-figure-skull-halo.webp"><img src="images/work/dylan-hooded-figure-skull-halo.webp" width="520" height="693" alt="Hooded figure &amp; skull halo, tattoo by Dylan" loading="lazy"></a><a href="images/large/dylan-spiked-helm-candles.webp"><img src="images/work/dylan-spiked-helm-candles.webp" width="520" height="693" alt="Spiked helm &amp; candles, tattoo by Dylan" loading="lazy"></a><a href="images/large/dylan-veiled-woman-dagger.webp"><img src="images/work/dylan-veiled-woman-dagger.webp" width="520" height="693" alt="Veiled woman &amp; dagger, tattoo by Dylan" loading="lazy"></a><a href="images/large/dylan-pharaoh-sunburst.webp"><img src="images/work/dylan-pharaoh-sunburst.webp" width="520" height="693" alt="Pharaoh &amp; sunburst, tattoo by Dylan" loading="lazy"></a></div>
+    <div class="nav"><button type="button" data-d="-1" aria-label="Previous work by Dylan">←</button><button type="button" data-d="1" aria-label="More work by Dylan">→</button></div>
+  </article>
+  <article class="artist" id="rhydge">
+    <div class="who">
+      <div><h2>Rhydge Asturi</h2><p>Tattooing since 2026.</p></div>
+      <div><p class="bio">“I want to be versatile in many styles, but this is just the beginning. … When I’m not tattooing, you can find me hanging out with my reptiles or building my car.”</p><p><a href="https://www.instagram.com/orhydginal_ink/">@orhydginal_ink</a></p></div>
+    </div>
+    <div class="reel" tabindex="0" role="group" aria-label="Rhydge’s work"><figure><img src="images/rhydge.webp" width="937" height="1259" alt="Rhydge concentrating on a tattoo" loading="lazy"></figure><a href="images/large/rhydge-red-eyed-skull-with-a-gold-tooth.webp"><img src="images/work/rhydge-red-eyed-skull-with-a-gold-tooth.webp" width="520" height="693" alt="Red-eyed skull with a gold tooth, tattoo by Rhydge" loading="lazy"></a><a href="images/large/rhydge-shark-mouth-bomb.webp"><img src="images/work/rhydge-shark-mouth-bomb.webp" width="520" height="693" alt="Shark-mouth bomb, tattoo by Rhydge" loading="lazy"></a><a href="images/large/rhydge-shark-faced-bomb.webp"><img src="images/work/rhydge-shark-faced-bomb.webp" width="520" height="693" alt="Shark-faced bomb, tattoo by Rhydge" loading="lazy"></a><a href="images/large/rhydge-three-sharks.webp"><img src="images/work/rhydge-three-sharks.webp" width="520" height="693" alt="Three sharks, tattoo by Rhydge" loading="lazy"></a><a href="images/large/rhydge-spider.webp"><img src="images/work/rhydge-spider.webp" width="520" height="693" alt="Spider, tattoo by Rhydge" loading="lazy"></a><a href="images/large/rhydge-hello-kitty.webp"><img src="images/work/rhydge-hello-kitty.webp" width="520" height="693" alt="Hello Kitty, tattoo by Rhydge" loading="lazy"></a><a href="images/large/rhydge-dagger-skull-crossbones.webp"><img src="images/work/rhydge-dagger-skull-crossbones.webp" width="520" height="693" alt="Dagger, skull &amp; crossbones, tattoo by Rhydge" loading="lazy"></a><a href="images/large/rhydge-dagger-bones-other-side.webp"><img src="images/work/rhydge-dagger-bones-other-side.webp" width="520" height="693" alt="Dagger &amp; bones, other side, tattoo by Rhydge" loading="lazy"></a></div>
+    <div class="nav"><button type="button" data-d="-1" aria-label="Previous work by Rhydge">←</button><button type="button" data-d="1" aria-label="More work by Rhydge">→</button></div>
+  </article>
 
-  <section class="felt" id="reviews">
+  <section class="reviews" id="reviews">
     <h2>4.8 stars on Google</h2>
-    <div class="reviews"><blockquote data-suit="♥"><p>I loved this place! The people there were so fun! Very easy going! We just walked in, told them what we wanted, they were quick, and prices weren’t bad at all! I’ll definitely be going back in the future. Thank you guys!</p><cite>K S</cite></blockquote><blockquote data-suit="♠"><p>The guy that did my tattoo was Dylan. … I gave him pretty much free rein to do whatever he wanted and he gave me my favorite piece by far. He was a great talker, played amazing music and explained very well on what he was doing …</p><cite>Dakota DeShazer</cite></blockquote><blockquote data-suit="♦"><p>I will be back!! Tim did such a good job and made it go by fast. Thank you guys</p><cite>Kam Walters</cite></blockquote><blockquote data-suit="♣"><p>Went to Rvennant Tattoo on a whim never been tattoed. Rihanna was very nice I showed her what I was looking for and she nailed it. I would definitely come back.</p><cite>Nathan Blair</cite></blockquote><blockquote data-suit="♥"><p>Number one shop in downtown Loveland coolest peps in the world and amazing artists. Wish I could just live here and be forever family. Much love to Squishy Crabb and Twister. …</p><cite>Michael Kuhn</cite></blockquote></div>
-    <a href="https://www.google.com/maps/search/?api=1&amp;query=Revenant+Tattoo+Parlor+505+N+Cleveland+Ave+Loveland+CO">Read all the reviews on Google</a>
+    <div><blockquote><p>The guy that did my tattoo was Dylan. … I gave him pretty much free rein to do whatever he wanted and he gave me my favorite piece by far.</p><cite>Dakota DeShazer</cite></blockquote><blockquote><p>Number one shop in downtown Loveland coolest peps in the world and amazing artists.</p><cite>Michael Kuhn</cite></blockquote><blockquote><p>I loved this place! The people there were so fun! Very easy going! We just walked in, told them what we wanted, they were quick, and prices weren’t bad at all!</p><cite>K S</cite></blockquote><blockquote><p>I will be back!! Tim did such a good job and made it go by fast.</p><cite>Kam Walters</cite></blockquote><blockquote><p>I showed her what I was looking for and she nailed it. I would definitely come back.</p><cite>Nathan Blair</cite></blockquote></div>
+    <a href="https://www.google.com/maps/search/?api=1&amp;query=Revenant+Tattoo+Parlor+505+N+Cleveland+Ave+Loveland+CO">Read all the reviews</a>
   </section>
 
   <section class="visit" id="visit">
     <video src="video/shop.mp4" poster="images/shop.webp" controls muted loop playsinline preload="none" aria-label="Walk through the shop"></video>
     <div>
-      <h2>Come on in</h2>
-      <p class="say">Every tattoo starts with a conversation. Call or text the shop and tell us what you’re thinking.</p>
-      <p class="phone"><a href="tel:+19702785771">(970) 278-5771</a></p>
-      <div class="actions"><a class="btn" href="tel:+19702785771">Call the shop</a><a class="btn ghost" href="sms:+19702785771">Text the shop</a></div>
+      <h2>Every tattoo starts with a conversation</h2>
+      <div class="actions"><a class="btn" href="tel:+19702785771">Call (970) 278-5771</a><a class="btn line" href="sms:+19702785771">Text the shop</a></div>
       <dl>
-        <div><dt>Where</dt><dd>505 N Cleveland Ave<br>Loveland, CO 80537<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Revenant+Tattoo+Parlor+505+N+Cleveland+Ave+Loveland+CO">Get directions</a></dd></div>
+        <div><dt>Address</dt><dd>505 N Cleveland Ave<br>Loveland, CO 80537<br><a href="https://www.google.com/maps/search/?api=1&amp;query=Revenant+Tattoo+Parlor+505+N+Cleveland+Ave+Loveland+CO">Get directions</a></dd></div>
         <div><dt>Hours</dt><dd>Tuesday to Sunday, 12 to 8<br>Closed Monday</dd></div>
-        <div><dt>Paying cash?</dt><dd>There’s an ATM inside.</dd></div>
         <div><dt>Follow</dt><dd><a href="https://www.instagram.com/officialrevenanttattoo/">Instagram</a><br><a href="https://www.facebook.com/officialrevenanttattooparlor/">Facebook</a></dd></div>
+        <div><dt>Paying cash?</dt><dd>There’s an ATM inside.</dd></div>
       </dl>
     </div>
   </section>
 </main>
-<footer><img src="images/logo.webp" width="360" height="360" alt="Revenant Tattoo eagle logo" loading="lazy"><p>We’re here till we’re done.</p><button type="button" id="again">Play the bear again</button></footer>
+<div class="bar"><a href="tel:+19702785771">Call</a><a href="sms:+19702785771">Text</a><a href="#artists">Artists</a></div>
+<footer><img src="images/logo.webp" width="360" height="360" alt="Revenant Tattoo eagle logo" loading="lazy"><p>We’re here till we’re done.</p></footer>
 <dialog aria-label="Larger view"><button type="button" class="x">Close</button><div class="view"></div><p></p><div class="step"><button type="button" class="prev">Previous</button><button type="button" class="next">Next</button></div></dialog>
 <script src="script.js"></script>
 </body>
