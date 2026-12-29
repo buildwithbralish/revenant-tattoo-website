@@ -116,6 +116,16 @@ html:not(.js) .tabs a[aria-current]{color:var(--bone)}
 .js .lit .skull{animation:roar 8s 2.1s infinite}
 .js .lit .flame{animation:lick 8s calc(2.1s + var(--f)*.05s) infinite both}
 .flame{transform-origin:0 0}
+/* Apprentice: the egg wobbles, the snake pops up and flicks its tongue, then ducks back in and does it again. */
+.snake{transform-origin:3px 14px}
+.egg{transform-origin:0 26px}
+.tongue{transform-origin:-16px -13px}
+.js .lit .snake{animation:hatch 9s 1.6s infinite both}
+.js .lit .egg{animation:wobble 9s 1.6s infinite both}
+.js .lit .tongue{animation:flick 9s 1.6s infinite both}
+@keyframes hatch{0%,9%,97%,100%{transform:translateY(38px)}13%{transform:translateY(-4px)}15%,22%{transform:none}32%{transform:rotate(5deg)}44%{transform:rotate(-5deg)}56%{transform:rotate(4deg)}68%{transform:rotate(-4deg)}80%,91%{transform:none}93%{transform:translateY(-3px)}}
+@keyframes wobble{0%,9%,11%,15%,95%,100%{transform:none}1.5%,5%{transform:rotate(-9deg)}3.2%,6.8%{transform:rotate(9deg)}8%{transform:rotate(-5deg)}12%{transform:scale(1.07,.92)}97%{transform:scale(1.06,.93)}}
+@keyframes flick{0%,17%,19%,21%,23%,40%,42%,44%,46%,48%,72%,74%,76%,100%{transform:scaleX(0)}18%,22%,41%,43%,47%,73%,75%{transform:none}45%{transform:scaleX(1.15) rotate(6deg)}}
 /* Realism: a double blink once the sign is lit, then again every few seconds. */
 .js .lit .lid{animation:blink 6s 2s infinite}
 .js .lit .lashes{animation:lashes 6s 2s infinite}
@@ -291,6 +301,6 @@ dialog button:hover{text-decoration:underline;text-underline-offset:5px}
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .grid img,.cards img,.left>*,.tabs a,.plank{transition:none}
-  .js .badges :is(svg,.shut,.lid,.lashes,.bat,.wing,.bottle,.ink,.ink-tip,.skull,.fire,.flame,.eyes){animation:none!important}
+  .js .badges :is(svg,.snake,.egg,.tongue,.shut,.lid,.lashes,.bat,.wing,.bottle,.ink,.ink-tip,.skull,.fire,.flame,.eyes){animation:none!important}
   .js .badges.badges svg{opacity:1}
 }
