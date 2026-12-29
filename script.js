@@ -349,7 +349,7 @@ const { RIP, slashes, bleed } = (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rnd = (i) => { const x = Math.sin(i * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x); };
   const soft = (x) => { const i = Math.floor(x); const f = x - i; return rnd(i) + (rnd(i + 1) - rnd(i)) * f * f * (3 - 2 * f); };
-  const SLOW = 7; // how thick the blood is: a higher number runs slower
+  const SLOW = 3.5; // how thick the blood is: a higher number runs slower
   const FULL = 9000; // when it has settled, before slowing
   let run = 0;
 
@@ -483,9 +483,9 @@ const { RIP, slashes, bleed } = (() => {
         if (drop) {
           const a = t - drop.t;
           const { s } = drop;
-          const swell = Math.min(1, a / 5000);
-          const fall = Math.max(0, a - 5000);
-          const y = s.y + s.long + fall * fall * 0.00002;
+          const swell = Math.min(1, a / 2600);
+          const fall = Math.max(0, a - 2600);
+          const y = s.y + s.long + fall * fall * 0.00008;
           g.clearRect(0, 0, w, h);
           g.drawImage(still.canvas, 0, 0, w, h);
           g.globalAlpha = Math.max(0, Math.min(1, (h - y) / (em * 0.12)));
