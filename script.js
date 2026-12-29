@@ -1,13 +1,29 @@
-// Start at the top of the page when the opening plays or the page is refreshed. A shared link to an artist still works.
+// Always open at the top of the page, whatever the link or the browser remembers.
 const root = document.documentElement;
-const reloaded = performance.getEntriesByType('navigation')[0]?.type === 'reload';
-const toArtist = !reloaded && [...document.querySelectorAll('.tabs a')].some((a) => a.hash === location.hash);
-const toTop = () => { if (!toArtist) scrollTo({ top: 0, behavior: 'instant' }); };
-if (!toArtist && (reloaded || root.classList.contains('intro'))) {
+const toTop = () => scrollTo({ top: 0, behavior: 'instant' });
+{
   history.scrollRestoration = 'manual';
   try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* previews may block this */ }
+  // Hold it there until the page has loaded and the opening is over, or the visitor scrolls or taps.
+  let holding = true;
+  const hold = () => { if (holding && scrollY) toTop(); };
+  const release = () => { holding = false; };
+  const settle = () => { hold(); if (!root.classList.contains('intro')) setTimeout(() => { hold(); release(); }, 400); };
   toTop();
-  addEventListener('load', toTop);
+  addEventListener('scroll', hold);
+  addEventListener('load', settle);
+  addEventListener('pageshow', hold);
+  addEventListener('doorsopen', settle);
+  ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach((type) => addEventListener(type, () => { if (!root.classList.contains('intro')) release(); }, { passive: true, capture: true }));
+
+  // Menu links scroll without leaving a #section in the address, so a refresh starts fresh.
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link || e.defaultPrevented) return;
+    e.preventDefault();
+    release();
+    document.querySelector(link.hash).scrollIntoView();
+  });
 }
 
 // The claw swipe and its blood, for switching between artists.
@@ -333,7 +349,8 @@ const { RIP, slashes, bleed } = (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rnd = (i) => { const x = Math.sin(i * 91.7 + 47.3) * 43758.5453; return x - Math.floor(x); };
   const soft = (x) => { const i = Math.floor(x); const f = x - i; return rnd(i) + (rnd(i + 1) - rnd(i)) * f * f * (3 - 2 * f); };
-  const FULL = 9000; // milliseconds until the blood has settled
+  const SLOW = 7; // how thick the blood is: a higher number runs slower
+  const FULL = 9000; // when it has settled, before slowing
   let run = 0;
 
   const pour = (settled) => {
@@ -452,23 +469,23 @@ const { RIP, slashes, bleed } = (() => {
     const hanging = streams.filter((s) => s.hangs);
     let begin = 0;
     let drop;
-    let next = FULL + 600;
+    let next = FULL * SLOW + 2000;
     const still = layer();
     const frame = (now) => {
       if (mine !== run) return;
       begin = begin || now;
       const t = now - begin;
-      if (t < FULL) {
-        paint(t);
+      if (t < FULL * SLOW) {
+        paint(t / SLOW);
       } else {
         if (!still.done) { still.drawImage(canvas, 0, 0, w, h); still.done = true; }
         if (!drop && t > next) drop = { s: hanging[Math.floor(Math.random() * hanging.length)], t };
         if (drop) {
           const a = t - drop.t;
           const { s } = drop;
-          const swell = Math.min(1, a / 900);
-          const fall = Math.max(0, a - 900);
-          const y = s.y + s.long + fall * fall * 0.0007;
+          const swell = Math.min(1, a / 5000);
+          const fall = Math.max(0, a - 5000);
+          const y = s.y + s.long + fall * fall * 0.00002;
           g.clearRect(0, 0, w, h);
           g.drawImage(still.canvas, 0, 0, w, h);
           g.globalAlpha = Math.max(0, Math.min(1, (h - y) / (em * 0.12)));
@@ -477,7 +494,7 @@ const { RIP, slashes, bleed } = (() => {
           g.ellipse(s.x, y - s.r * 0.6, s.r * (0.8 + 0.5 * swell), s.r * (1 + 0.8 * swell), 0, 0, 7);
           g.fill();
           g.globalAlpha = 1;
-          if (y > h) { drop = null; next = t + 1200 + Math.random() * 2600; }
+          if (y > h) { drop = null; next = t + 4000 + Math.random() * 6000; }
         }
       }
       requestAnimationFrame(frame);
@@ -509,7 +526,7 @@ new IntersectionObserver(([hero]) => {
   document.querySelector('header').classList.toggle('solid', !hero.isIntersecting);
 }, { rootMargin: '-70px 0px 0px' }).observe(document.querySelector('.hero h1'));
 
-// Show one artist at a time. The cards, the sticky names and links such as #serena all pick an artist.
+// Show one artist at a time. The sticky names, the photo cards and the next-artist link all pick one.
 {
   const artists = [...document.querySelectorAll('.artist')];
   const tabs = document.querySelector('.tabs');
@@ -548,14 +565,11 @@ new IntersectionObserver(([hero]) => {
     }).catch(() => { document.querySelector('#blood').hidden = true; });
   };
 
-  const known = (hash) => artists.some((a) => `#${a.id}` === hash);
   document.querySelectorAll('.cards a, .tabs a, .next').forEach((link) => link.addEventListener('click', (e) => {
     e.preventDefault();
     go(link.hash);
   }));
-  const linked = toArtist && known(location.hash);
-  pick(linked ? location.hash.slice(1) : 'twister');
-  if (linked) document.querySelector(location.hash).scrollIntoView();
+  pick('twister');
   document.fonts.ready.then(place);
   addEventListener('resize', place);
   document.querySelectorAll('.more').forEach((button) => button.addEventListener('click', () => {
