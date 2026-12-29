@@ -84,9 +84,9 @@ html:not(.js) .tabs a[aria-current]{color:var(--bone)}
 .js .artist:not(.on){display:none}
 .who{position:sticky;top:172px}
 .who>img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 22%;margin-bottom:24px}
-/* Twister gets the full portrait. */
-#twister .who{position:static}
-#twister .who>img{aspect-ratio:auto;height:auto}
+/* Tall photos are shown in full. */
+#twister .who,#tim .who{position:static}
+#twister .who>img,#tim .who>img{aspect-ratio:auto;height:auto}
 .who h2{font-size:clamp(32px,3vw,50px)}
 .role{color:var(--grey);margin:10px 0 18px}
 .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:400px;margin:0 0 24px;padding:0;list-style:none}
